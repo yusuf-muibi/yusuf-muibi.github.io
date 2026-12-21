@@ -1,0 +1,59 @@
+@font-face{font-family:"Courier Prime";src:url(courier-prime-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Courier Prime";src:url(courier-prime-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#0c0c0c;--fg:#ccc;--dim:#949494;--ok:#16c60c;--bad:#f0616d;--hot:#f9f1a5;--link:#61d6d6;
+  --type:"Courier Prime","Courier New",Courier,monospace}
+/* The visitor's own colours, from the color command. One colour rules everything, as in 1995. */
+:root.painted{--dim:var(--fg);--ok:var(--fg);--bad:var(--fg);--hot:var(--fg);--link:var(--fg)}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:var(--bg)}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:400 1.125rem/1.5 var(--type)}
+main{flex:1;padding:1.25rem 1.5rem 1.5rem;cursor:text}
+#log{max-width:52rem}
+#log>*{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.5em}
+#static h1{margin:0;font-size:1.6rem}
+h1.big{font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.15;font-weight:700;margin-bottom:.35rem!important}
+.typed{color:#fff}.painted .typed{color:var(--fg)}
+.dim{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.hot{color:var(--hot)}.strong{font-weight:700;color:#fff}.painted .strong{color:var(--fg)}
+.tight{line-height:1.2}
+a{color:var(--link);text-underline-offset:.2em}
+.row{display:grid;align-items:start;grid-template-columns:var(--w,9rem) minmax(0,1fr);gap:0 1rem}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.row button,.pick{color:var(--link)}
+.row button:hover,.pick:hover,#bar button:hover,a:hover{background:var(--fg);color:var(--bg)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.code{border-left:1px solid var(--dim);padding-left:.75rem;margin:.1rem 0!important;min-height:0!important;width:100%}
+.code:hover{background:#262626}.code.right{color:var(--ok)}.code.wrong{color:var(--dim);text-decoration:line-through}
+.code b{display:inline-block;width:2ch;color:var(--dim);font-weight:400}
+#line{display:flex;gap:1ch;max-width:52rem}
+#line[hidden],#bar[hidden]{display:none}
+#prompt{white-space:nowrap;flex:none}
+.field{position:relative;flex:1;min-width:0}
+#cmd,#ghost{font:inherit;line-height:1.5;letter-spacing:0;padding:0;margin:0;border:0;width:100%}
+#cmd{position:relative;display:block;color:#fff;background:none;outline:0;caret-color:var(--fg);caret-shape:block;caret-animation:auto}
+.painted #cmd{color:var(--fg)}
+#ghost{position:absolute;inset:0;color:#6b6b6b;white-space:pre;overflow:hidden;pointer-events:none}
+.busy #line{visibility:hidden}
+#watch{display:none}
+@media(min-width:1150px){
+  main{margin-right:25rem}
+  #watch{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:3.1rem;width:25rem;border-left:1px solid #333;padding:1.25rem 1.25rem .5rem;font-size:1rem;line-height:1.4;overflow:hidden}
+  .painted #watch{border-color:var(--fg)}
+  #watch[hidden]{display:none}
+  #watch p{display:flex;justify-content:space-between;gap:1rem;margin:0 0 .75rem;color:var(--dim)}
+  #watch div{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+  #watch div>div{display:grid;grid-template-columns:8ch minmax(0,1fr);gap:0 1.5ch;flex:none;padding:.15rem 0;overflow-wrap:anywhere}
+  #watch time{color:var(--dim)}
+}
+.skip{position:absolute;left:-99rem}.skip:focus{left:1rem;top:1rem;background:var(--bg);z-index:3}
+#bar{position:sticky;bottom:0;display:flex;align-items:center;gap:1.5rem;padding:.55rem 1.5rem;background:var(--fg);color:var(--bg);font-size:1rem}
+#bar a{color:inherit;white-space:nowrap}
+#bar a:hover,#bar button:hover{background:var(--bg);color:var(--fg)}
+#bar :focus-visible{outline-color:var(--bg)}
+#keys{display:flex;gap:1.25rem;flex:1;overflow-x:auto;scrollbar-width:none}
+#keys button,#score{white-space:nowrap;padding:.15rem .2rem}
+#dark{position:fixed;inset:0;background:#000;color:#777;z-index:9;display:grid;place-items:center;padding:2rem;text-align:center}
+@media(max-width:600px){
+  body{font-size:1rem}main{padding:1rem 1rem 1.25rem}#bar{padding:.2rem 1rem .4rem;gap:0 1rem;flex-wrap:wrap;justify-content:space-between}#keys{flex:1 0 100%;border-bottom:1px solid}
+  #cmd,#ghost{font-size:1rem}#bar button,#bar a{padding:.5rem .2rem}
+  .row{--w:7rem!important}.row.wide{--w:12rem!important}.row button,.row>span,.pick{padding:.2rem 0}
+}
