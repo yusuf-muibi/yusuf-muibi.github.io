@@ -31,7 +31,15 @@
       ],
       "ai": [
         "Gemini API",
+        "OpenAI API",
+        "Hugging Face models",
         "structured extraction"
+      ],
+      "machine_learning": [
+        "TensorFlow",
+        "neural networks",
+        "computer vision",
+        "model training in Python (coursework)"
       ],
       "delivery": [
         "Docker",
