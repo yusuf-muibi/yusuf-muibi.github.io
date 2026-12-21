@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yusuf Muibi, backend, AI, data science and project management</title>
+<meta name="description" content="I build backend systems and AI features, turn messy data into decisions, and manage the projects that get it all shipped.">
+<meta property="og:title" content="Yusuf Muibi, backend, AI, data science and project management">
+<meta property="og:description" content="I build backend systems and AI features, turn messy data into decisions, and manage the projects that get it all shipped.">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script>
+// Hide the page for the start up sequence. If the main script never arrives, show everything.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("motion", "booting");
+  setTimeout(function () { if (!window.siteReady) document.documentElement.className = ""; }, 4000);
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="boot" aria-hidden="true"><pre></pre><p>Tap or press any key to skip</p></div>
+<div class="frame">
+<nav aria-label="Contents">
+  <a class="me" href="#top">yusuf_muibi</a>
+  <ul>
+    <li><a href="./">back to command line</a></li>
+    <li><a href="#projects">projects</a>
+      <ul>
+        <li><a href="#penvia">penvia</a></li>
+        <li><a href="#nurse_etr">nurse_etr</a></li>
+        <li><a href="#country_currency">country_currency</a></li>
+      </ul>
+    </li>
+    <li><a href="#experiments">experiments</a></li>
+    <li><a href="#delivery">delivery</a></li>
+    <li><a href="#roadmap">roadmap</a></li>
+    <li><a href="#background">background</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+<main id="main">
+<header id="top">
+  <h1>Yusuf Muibi</h1>
+  <p class="lead">I build backend systems and AI features, turn messy data into decisions, and manage the projects that get it all shipped.</p>
+  <p>Based in Lagos, Nigeria. By day I analyse operations across more than 500 telecom sites at IHS Towers. I am also an AI Software Engineer at Ace Embedded.</p>
+  <section class="console" aria-label="Site API">
+    <div class="routes">
+      <a href="api/profile.json" data-route="profile">GET /api/profile.json</a>
+      <a href="api/projects.json" data-route="projects">GET /api/projects.json</a>
+      <a href="api/experiments.json" data-route="experiments">GET /api/experiments.json</a>
+      <a href="api/delivery.json" data-route="delivery">GET /api/delivery.json</a>
+      <a href="api/roadmap.json" data-route="roadmap">GET /api/roadmap.json</a>
+      <a href="api/contact.json" data-route="contact" aria-current="true">GET /api/contact.json</a>
+    </div>
+    <div class="reply">
+      <p id="status" role="status">Everything on this page is also a JSON file. Pick a route or type a command.</p>
+      <pre tabindex="0" aria-label="Response"><code id="body">{
+  &#34;email&#34;: &#34;muibiyusuf01@gmail.com&#34;,
+  &#34;github&#34;: &#34;https://github.com/yusuf-muibi&#34;,
+  &#34;linkedin&#34;: &#34;https://www.linkedin.com/in/yusufmuibi&#34;
+}
+</code></pre>
+      <form id="prompt" hidden>
+        <label for="command">$</label>
+        <input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help" aria-label="Command">
+      </form>
+    </div>
+  </section>
+</header>
+
+<section id="projects">
+  <h2>Projects</h2>
+  <p>Each entry follows one request through the system. The Test buttons send a bad request on purpose, to show how it is refused. These are simulations in your browser, with the replies the real code returns.</p>
+  <article id="penvia">
+    <h3>PenVia API</h3>
+    <p>A budgeting backend. Users set a monthly income, the API splits it into savings and spending limits, and it stops a purchase that would break a limit unless the user confirms it.</p>
+    <div class="split">
+      <div class="trace" data-trace="penvia">
+        <h4><code>POST /api/v1/spending</code><button type="button" class="run" hidden>Run</button></h4>
+        <ol>
+          <li data-code="401" data-status="401" data-test="a request without a login" data-reply="{&#34;error&#34;: &#34;Authentication required.&#34;}">
+            <div><strong>Check the token</strong><span>Signed JWT with a one hour default lifetime</span></div>
+<button type="button" class="fail" aria-label="Test 401: a request without a login">Test 401</button>          </li>
+          <li data-code="404" data-status="404" data-test="a login for a deleted account" data-reply="{&#34;error&#34;: &#34;User not found&#34;}">
+            <div><strong>Load the user</strong><span>A valid token for a deleted account is refused</span></div>
+<button type="button" class="fail" aria-label="Test 404: a login for a deleted account">Test 404</button>          </li>
+          <li data-code="400" data-status="400" data-test="an amount with three decimal places" data-reply="{&#34;error&#34;: &#34;Spending must be a positive number with at most two decimal places&#34;}">
+            <div><strong>Validate the input</strong><span>Known category, positive amount, income already set</span></div>
+<button type="button" class="fail" aria-label="Test 400: an amount with three decimal places">Test 400</button>          </li>
+          <li data-code="" data-status="">
+            <div><strong>Total this month</strong><span>Summed in SQL, never kept as a running total</span></div>
+          </li>
+          <li data-code="400" data-status="400" data-test="spending past the limit without confirming" data-reply="{&#34;budget_limit&#34;: 24000.0, &#34;message&#34;: &#34;Warning: this would exceed your budget limit. Send confirm=true to proceed.&#34;, &#34;spent_so_far&#34;: 20000.0}">
+            <div><strong>Compare with the limit</strong><span>Over the limit needs confirm set to true</span></div>
+<button type="button" class="fail" aria-label="Test 400: spending past the limit without confirming">Test 400</button>          </li>
+          <li data-code="200" data-status="200" data-reply="{&#34;message&#34;: &#34;Spending tracked for wants.&#34;}">
+            <div><strong>Save the spending</strong><span>Committed, then acknowledged</span></div>
+<b class="ok">200</b>          </li>
+        </ol>
+        <p class="verdict">Request succeeded</p>
+        <pre class="out">200 {&#34;message&#34;: &#34;Spending tracked for wants.&#34;}</pre>
+      </div>
+      <div class="notes">
+        <h4>Derive totals from spending records</h4>
+        <p>A stored running total can drift from the records behind it. A sum cannot.</p>
+        <h4>One income record per user per month</h4>
+        <p>A retry or a correction replaces the month. It can never add the savings twice.</p>
+        <h4>Money is decimal from request to database</h4>
+        <p>The parts of a split always add up to the income, to the last kobo.</p>
+        <h4>What I would change next</h4>
+        <p>Return amounts as strings, so clients do not turn exact values back into floats.</p>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Built with</dt><dd>Flask, PostgreSQL, SQLAlchemy, Alembic, JWT, Docker</dd></div>
+      <div><dt>Tests</dt><dd>30 passing</dd></div>
+      <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/penvia-backend">yusuf-muibi/penvia-backend</a></dd></div>
+    </dl>
+  </article>
+  <article id="nurse_etr">
+    <h3>Nurse ETR Agent</h3>
+    <p>Turns a nurse&#39;s plain message into structured patient records, works out the time between doses and sends reminders to a chat webhook.</p>
+    <div class="split">
+      <div class="trace" data-trace="nurse_etr">
+        <h4><code>POST /agent/message</code><button type="button" class="run" hidden>Run</button></h4>
+        <ol>
+          <li data-code="401" data-status="401" data-test="a message without the shared secret" data-reply="{&#34;detail&#34;: &#34;Invalid or missing webhook secret&#34;}">
+            <div><strong>Check the shared secret</strong><span>Constant time comparison, enforced once a secret is configured</span></div>
+<button type="button" class="fail" aria-label="Test 401: a message without the shared secret">Test 401</button>          </li>
+          <li data-code="" data-status="">
+            <div><strong>Log the request</strong><span>Sender and length only, never the patient text</span></div>
+          </li>
+          <li data-code="unknown" data-status="200" data-test="a message the model cannot understand" data-still-replies data-reply="{&#34;response&#34;: &#34;❌ Sorry, I couldn&#39;t complete that action. Please check the patient ID and try again.&#34;, &#34;intent&#34;: &#34;unknown&#34;, &#34;success&#34;: false}">
+            <div><strong>Ask the model for JSON</strong><span>One intent from a fixed list, plus its fields</span></div>
+<button type="button" class="fail" aria-label="Test unknown: a message the model cannot understand">Test unknown</button>          </li>
+          <li data-code="" data-status="">
+            <div><strong>Run the matching service</strong><span>Ordinary Python writes the record. The model never touches the database</span></div>
+          </li>
+          <li data-code="200" data-status="200" data-reply="{&#34;intent&#34;: &#34;prescribe_medication&#34;, &#34;success&#34;: true}">
+            <div><strong>Reply to the nurse</strong><span>Fixed templates, not generated text</span></div>
+<b class="ok">200</b>          </li>
+        </ol>
+        <p class="verdict">Request succeeded</p>
+        <pre class="out">200 {&#34;intent&#34;: &#34;prescribe_medication&#34;, &#34;success&#34;: true}</pre>
+      </div>
+      <div class="notes">
+        <h4>Use the model to read, not to act</h4>
+        <p>It only picks an intent and fills fields. Code decides what is saved.</p>
+        <h4>Never guess a dose interval</h4>
+        <p>If a frequency is unclear, no reminder is set and the nurse is told.</p>
+        <h4>Name every AI failure</h4>
+        <p>A rejected key or a used up quota gets its own error code, and the nurse is told that nothing was saved.</p>
+        <h4>What I would change next</h4>
+        <p>Move from SQLite to PostgreSQL and confirm the reminder format against a live chat channel.</p>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Built with</dt><dd>FastAPI, Gemini API, APScheduler, SQLAlchemy, SQLite</dd></div>
+      <div><dt>Tests</dt><dd>74 passing</dd></div>
+      <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/nurse-etr-agent">yusuf-muibi/nurse-etr-agent</a></dd></div>
+    </dl>
+  </article>
+  <article id="country_currency">
+    <h3>Country Currency API</h3>
+    <p>Combines two public data sources, countries and exchange rates, into one API with filters, sorting and a generated summary image.</p>
+    <div class="split">
+      <div class="trace" data-trace="country_currency">
+        <h4><code>POST /countries/refresh</code><button type="button" class="run" hidden>Run</button></h4>
+        <ol>
+          <li data-code="503" data-status="503" data-test="a data source that is down" data-reply="{&#34;error&#34;: &#34;External data source unavailable&#34;}">
+            <div><strong>Fetch both sources</strong><span>30 second timeout on each</span></div>
+<button type="button" class="fail" aria-label="Test 503: a data source that is down">Test 503</button>          </li>
+          <li data-code="" data-status="">
+            <div><strong>Join rate to country</strong><span>Countries with no currency or no known rate are handled separately</span></div>
+          </li>
+          <li data-code="" data-status="">
+            <div><strong>Update or insert</strong><span>A second refresh updates rows and creates no duplicates</span></div>
+          </li>
+          <li data-code="200" data-status="200" data-reply="{&#34;message&#34;: &#34;Countries data refreshed successfully&#34;}">
+            <div><strong>Draw the summary</strong><span>The image is cached and served from its own route</span></div>
+<b class="ok">200</b>          </li>
+        </ol>
+        <p class="verdict">Request succeeded</p>
+        <pre class="out">200 {&#34;message&#34;: &#34;Countries data refreshed successfully&#34;}</pre>
+      </div>
+      <div class="notes">
+        <h4>Fail before writing</h4>
+        <p>If either source is down, the last good data stays available.</p>
+        <h4>What I would change next</h4>
+        <p>Replace the placeholder GDP estimate, which uses a random multiplier, with a real data source.</p>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Built with</dt><dd>FastAPI, SQLAlchemy, MySQL, httpx, Pillow</dd></div>
+      <div><dt>Tests</dt><dd>12 passing</dd></div>
+      <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/country-currency-api">yusuf-muibi/country-currency-api</a></dd></div>
+    </dl>
+  </article>
+</section>
+
+<section id="experiments">
+  <h2>Experiments</h2>
+  <p>Neural networks in TensorFlow, rebuilt from my class exercises. Each one is compared with the simplest method that could do the same job. Error is RMSE averaged over five runs, so lower is better.</p>
+  <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">Simple method</th><th scope="col">Network</th><th scope="col">What I learned</th></tr></thead>
+    <tbody>
+      <tr><td>Hourly wage, 25 rows</td><td>Linear regression: 4.04</td><td>Network, scaled target: 4.54</td><td>My first version scored 76.65, worse than guessing, because I had not scaled the target.</td></tr>
+      <tr><td>Tomorrow&#39;s temperature</td><td>Average of the last 14 days: 2.58</td><td>LSTM: 2.65</td><td>The remaining error is mostly noise, so I would not deploy the LSTM here.</td></tr>
+    </tbody>
+  </table>
+  <dl class="facts">
+    <div><dt>Built with</dt><dd>TensorFlow, scikit-learn, NumPy</dd></div>
+    <div><dt>Tests</dt><dd>12 passing</dd></div>
+    <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/mlfoundations">yusuf-muibi/mlfoundations</a></dd></div>
+  </dl>
+</section>
+
+<section id="delivery">
+  <h2>Delivery</h2>
+  <p>Projects I helped run as well as build.</p>
+  <article class="plain">
+    <h3>Project ORCA, IHS Towers</h3>
+    <dl class="case">
+      <div><dt>Problem</dt><dd>Diesel delivered to telecom sites often ran out before the end of the supply cycle, and nobody could show where the gap started.</dd></div>
+      <div><dt>Work</dt><dd>I picked a team and we built a dashboard connected to the refuelling tracker. It shows variances by field team and by supply company.</dd></div>
+      <div><dt>Result</dt><dd>Management can raise a variance with evidence, and can move regions between companies to locate the cause. Internal system, so there is no public code.</dd></div>
+    </dl>
+  </article>
+  <article class="plain">
+    <h3>CurateLearn, Ace Embedded</h3>
+    <dl class="case">
+      <div><dt>Problem</dt><dd>Learners get the same course whatever they already know or want to become.</dd></div>
+      <div><dt>Work</dt><dd>I helped build an AI platform that creates a personal learning path, and I now support its business strategy.</dd></div>
+      <div><dt>Result</dt><dd>The product is live. <a href="https://curatelearn.com">curatelearn.com</a></dd></div>
+    </dl>
+  </article>
+</section>
+
+<section id="roadmap">
+  <h2>Roadmap</h2>
+  <p>What I am building next. Push dates come live from GitHub.</p>
+  <table>
+    <thead><tr><th scope="col">Service</th><th scope="col">Purpose</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/yusuf-muibi/rolematch">rolematch</a></td><td>Finds jobs that fit a CV, explains the match and prepares applications for approval</td><td data-repo="yusuf-muibi/rolematch">in progress</td></tr>
+      <tr><td><a href="https://github.com/yusuf-muibi/ledgercore">ledgercore</a></td><td>Double entry payments ledger with safe retries, reconciliation and an audit trail</td><td data-repo="yusuf-muibi/ledgercore">planned</td></tr>
+      <tr><td><a href="https://github.com/yusuf-muibi/modelgate">modelgate</a></td><td>One gateway for several AI models, with fallback, caching and cost tracking</td><td data-repo="yusuf-muibi/modelgate">planned</td></tr>
+      <tr><td><a href="https://github.com/yusuf-muibi/deliverycast">deliverycast</a></td><td>Forecasts project finish dates by simulation and flags delivery risk</td><td data-repo="yusuf-muibi/deliverycast">planned</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="background">
+  <h2>Background</h2>
+  <dl class="case">
+    <div><dt>Now</dt><dd><span>Energy Management Operations Analyst, IHS Towers</span><span>AI Software Engineer, Ace Embedded</span></dd></div>
+    <div><dt>Education</dt><dd><span>Executive Masters in Data Science Management, Rome Business School Nigeria (in progress)</span><span>BSc Computer Science, First Class, Ladoke Akintola University of Technology</span><span>HND Computer Engineering, Distinction, Federal Polytechnic Ilaro</span><span>ALX Software Engineering Programme</span></dd></div>
+    <div><dt>Languages</dt><dd>Python, SQL, JavaScript</dd></div>
+    <div><dt>Backend</dt><dd>FastAPI, Flask, Node.js, Express</dd></div>
+    <div><dt>Data</dt><dd>PostgreSQL, MySQL, SQLite, MongoDB, Redis, SQLAlchemy, Alembic</dd></div>
+    <div><dt>AI</dt><dd>Gemini API, OpenAI API, Hugging Face models, structured extraction</dd></div>
+    <div><dt>Machine learning</dt><dd>TensorFlow, neural networks, computer vision, model training in Python (coursework)</dd></div>
+    <div><dt>Delivery</dt><dd>Docker, Git, pytest, Power BI</dd></div>
+  </dl>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <p>I am open to backend, AI engineering, data science and project management roles.</p>
+  <p class="links"><a href="mailto:muibiyusuf01@gmail.com">muibiyusuf01@gmail.com</a> <a href="https://github.com/yusuf-muibi">GitHub</a> <a href="https://www.linkedin.com/in/yusufmuibi">LinkedIn</a></p>
+</section>
+</main>
+</div>
+<div id="bar" aria-hidden="true" hidden><span id="job">idle</span><span id="where">top</span><span id="up">up 00:00</span></div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

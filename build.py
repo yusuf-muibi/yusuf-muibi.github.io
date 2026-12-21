@@ -1,4 +1,4 @@
-"""Build the site: one content file in, a static page and a JSON API out.
+"""Build the site: one content file in, a command line, a portfolio page and a JSON API out.
 
 Usage: python build.py
 """
@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from markupsafe import Markup
 
 ROOT = Path(__file__).parent
 SECTIONS = ("profile", "projects", "experiments", "delivery", "roadmap", "contact")
@@ -29,9 +30,12 @@ def render(content):
         f"api/{name}.json": json.dumps(content[name], indent=2, ensure_ascii=False) + "\n"
         for name in SECTIONS
     }
-    files["index.html"] = env.get_template("page.html").render(
-        **content, sections=SECTIONS, sample=files["api/contact.json"]
-    ) + "\n"
+    # "<" is escaped so that no text can close the script element that carries the data.
+    data = json.dumps({name: content[name] for name in SECTIONS}, ensure_ascii=False).replace("<", "\\u003c")
+    for template in ("index.html", "portfolio.html"):
+        files[template] = env.get_template(template).render(
+            **content, sections=SECTIONS, sample=files["api/contact.json"], data=Markup(data)
+        ) + "\n"
     return files
 
 

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ profile.name }}, backend and AI engineer</title>
+<title>{{ profile.name }}, backend, AI, data science and project management</title>
 <meta name="description" content="{{ profile.summary }}">
-<meta property="og:title" content="{{ profile.name }}, backend and AI engineer">
+<meta property="og:title" content="{{ profile.name }}, backend, AI, data science and project management">
 <meta property="og:description" content="{{ profile.summary }}">
-<meta name="theme-color" content="#12242b">
+<meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
@@ -26,6 +26,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 <nav aria-label="Contents">
   <a class="me" href="#top">yusuf_muibi</a>
   <ul>
+    <li><a href="./">back to command line</a></li>
     <li><a href="#projects">projects</a>
       <ul>
       {% for p in projects %}
@@ -161,7 +162,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
 <section id="contact">
   <h2>Contact</h2>
-  <p>I am open to backend, AI engineering and technical project delivery roles.</p>
+  <p>I am open to backend, AI engineering, data science and project management roles.</p>
   <p class="links"><a href="mailto:{{ contact.email }}">{{ contact.email }}</a> <a href="{{ contact.github }}">GitHub</a> <a href="{{ contact.linkedin }}">LinkedIn</a></p>
 </section>
 </main>

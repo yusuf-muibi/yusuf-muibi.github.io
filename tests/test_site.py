@@ -22,15 +22,17 @@ def test_every_section_is_served_as_json():
         assert json.loads(FILES[f"api/{name}.json"]) == load()[name]
 
 
-def test_internal_links_point_at_something():
-    page = FILES["index.html"]
+@pytest.mark.parametrize("name", ["index.html", "portfolio.html"])
+def test_internal_links_point_at_something(name):
+    page = FILES[name]
     ids = set(re.findall(r'id="([^"]+)"', page))
     for target in re.findall(r'href="#([^"]+)"', page):
         assert target in ids
 
 
-def test_local_files_exist():
-    for path in re.findall(r'(?:href|src)="((?:assets|api)/[^"]+)"', FILES["index.html"]):
+@pytest.mark.parametrize("name", ["index.html", "portfolio.html"])
+def test_local_files_exist(name):
+    for path in re.findall(r'(?:href|src)="((?:assets/|api/|portfolio)[^"]+)"', FILES[name]):
         assert (ROOT / path).exists(), path
 
 
@@ -44,3 +46,8 @@ def test_every_refusal_says_what_was_tested_and_has_a_reply():
         for step in project["trace"]:
             if "fail" in step:
                 assert step["test"] and step["reply"]
+
+
+def test_the_command_line_carries_the_same_facts_as_the_api():
+    embedded = re.search(r'<script type="application/json" id="data">(.*?)</script>', FILES["index.html"], re.S)[1]
+    assert json.loads(embedded) == {name: load()[name] for name in SECTIONS}
