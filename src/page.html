@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ profile.name }}, backend and AI engineer</title>
+<meta name="description" content="{{ profile.summary }}">
+<meta property="og:title" content="{{ profile.name }}, backend and AI engineer">
+<meta property="og:description" content="{{ profile.summary }}">
+<meta name="theme-color" content="#12242b">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="frame">
+<nav aria-label="Contents">
+  <a class="me" href="#top">yusuf_muibi</a>
+  <ul>
+    <li><a href="#projects">projects</a>
+      <ul>
+      {% for p in projects %}
+        <li><a href="#{{ p.id }}">{{ p.id }}</a></li>
+      {% endfor %}
+      </ul>
+    </li>
+    <li><a href="#delivery">delivery</a></li>
+    <li><a href="#roadmap">roadmap</a></li>
+    <li><a href="#background">background</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</nav>
+<main id="main">
+<header id="top">
+  <h1>{{ profile.name }}</h1>
+  <p class="lead">{{ profile.summary }}</p>
+  <p>Based in {{ profile.location }}. By day I analyse operations across more than 500 telecom sites at IHS Towers. I am also an AI Software Engineer at Ace Embedded.</p>
+  <section class="console" aria-label="Site API">
+    <div class="routes">
+    {% for s in sections %}
+      <a href="api/{{ s }}.json" data-route="{{ s }}"{% if s == 'contact' %} aria-current="true"{% endif %}><b>GET</b> /api/{{ s }}.json</a>
+    {% endfor %}
+    </div>
+    <div class="reply">
+      <p id="status" role="status">Everything on this page is also a JSON file. Pick a route to request it.</p>
+      <pre tabindex="0" aria-label="Response body"><code id="body">{{ sample }}</code></pre>
+    </div>
+  </section>
+</header>
+
+<section id="projects">
+  <h2>Projects</h2>
+  <p>Each entry follows one request through the system, including where it is refused.</p>
+  {% for p in projects %}
+  <article id="{{ p.id }}">
+    <h3>{{ p.name }}</h3>
+    <p>{{ p.purpose }}</p>
+    <div class="split">
+      <div class="trace">
+        <h4><code>{{ p.trace_title }}</code></h4>
+        <ol>
+        {% for t in p.trace %}
+          <li>
+            <div><strong>{{ t.step }}</strong><span>{{ t.detail }}</span></div>
+            {% if t.fail is defined %}<code class="fail"><i>else </i>{{ t.fail }}</code>{% endif %}
+            {% if t.ok is defined %}<code class="ok">{{ t.ok }}</code>{% endif %}
+          </li>
+        {% endfor %}
+        </ol>
+      </div>
+      <div class="notes">
+        {% for d in p.decisions %}
+        <h4>{{ d.choice }}</h4>
+        <p>{{ d.reason }}</p>
+        {% endfor %}
+        <h4>What I would change next</h4>
+        <p>{{ p.next }}</p>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Built with</dt><dd>{{ p.stack | join(", ") }}</dd></div>
+      <div><dt>Tests</dt><dd>{{ p.tests_passing }} passing</dd></div>
+      <div><dt>Code</dt><dd><a href="{{ p.repo }}">{{ p.repo | replace("https://github.com/", "") }}</a></dd></div>
+    </dl>
+  </article>
+  {% endfor %}
+</section>
+
+<section id="delivery">
+  <h2>Delivery</h2>
+  <p>Projects I helped run as well as build.</p>
+  {% for d in delivery %}
+  <article class="plain">
+    <h3>{{ d.name }}, {{ d.where }}</h3>
+    <dl class="case">
+      <div><dt>Problem</dt><dd>{{ d.problem }}</dd></div>
+      <div><dt>Work</dt><dd>{{ d.work }}</dd></div>
+      <div><dt>Result</dt><dd>{{ d.result }}{% if d.link is defined %} <a href="{{ d.link }}">{{ d.link | replace("https://", "") }}</a>{% endif %}{% if d.note is defined %} {{ d.note }}{% endif %}</dd></div>
+    </dl>
+  </article>
+  {% endfor %}
+</section>
+
+<section id="roadmap">
+  <h2>Roadmap</h2>
+  <p>What I am building next. The status changes when the code does.</p>
+  <table>
+    <thead><tr><th scope="col">Service</th><th scope="col">Purpose</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    {% for r in roadmap %}
+      <tr><td><a href="{{ r.repo }}">{{ r.id }}</a></td><td>{{ r.purpose }}</td><td>{{ r.status }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section id="background">
+  <h2>Background</h2>
+  <dl class="case">
+    <div><dt>Now</dt><dd>{% for n in profile.now %}<span>{{ n }}</span>{% endfor %}</dd></div>
+    <div><dt>Education</dt><dd>{% for e in profile.education %}<span>{{ e }}</span>{% endfor %}</dd></div>
+    {% for area, tools in profile.stack.items() %}
+    <div><dt>{{ "AI" if area == "ai" else area | capitalize }}</dt><dd>{{ tools | join(", ") }}</dd></div>
+    {% endfor %}
+  </dl>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <p>I am open to backend, AI engineering and technical project delivery roles.</p>
+  <p class="links"><a href="mailto:{{ contact.email }}">{{ contact.email }}</a> <a href="{{ contact.github }}">GitHub</a> <a href="{{ contact.linkedin }}">LinkedIn</a></p>
+</section>
+</main>
+</div>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

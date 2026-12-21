@@ -1,0 +1,20 @@
+[
+  {
+    "id": "orca",
+    "name": "Project ORCA",
+    "where": "IHS Towers",
+    "problem": "Diesel delivered to telecom sites often ran out before the end of the supply cycle, and nobody could show where the gap started.",
+    "work": "I picked a team and we built a dashboard connected to the refuelling tracker. It shows variances by field team and by supply company.",
+    "result": "Management can raise a variance with evidence, and can move regions between companies to locate the cause.",
+    "note": "Internal system, so there is no public code."
+  },
+  {
+    "id": "curatelearn",
+    "name": "CurateLearn",
+    "where": "Ace Embedded",
+    "problem": "Learners get the same course whatever they already know or want to become.",
+    "work": "I helped build an AI platform that creates a personal learning path, and I now support its business strategy.",
+    "result": "The product is live.",
+    "link": "https://curatelearn.com"
+  }
+]

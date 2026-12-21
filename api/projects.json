@@ -1,0 +1,153 @@
+[
+  {
+    "id": "penvia",
+    "name": "PenVia API",
+    "repo": "https://github.com/yusuf-muibi/penvia-backend",
+    "purpose": "A budgeting backend. Users set a monthly income, the API splits it into savings and spending limits, and it stops a purchase that would break a limit unless the user confirms it.",
+    "stack": [
+      "Flask",
+      "PostgreSQL",
+      "SQLAlchemy",
+      "Alembic",
+      "JWT",
+      "Docker"
+    ],
+    "tests_passing": 21,
+    "trace_title": "POST /api/v1/spending",
+    "trace": [
+      {
+        "step": "Check the token",
+        "detail": "Signed JWT with a one hour default lifetime",
+        "fail": "401"
+      },
+      {
+        "step": "Load the user",
+        "detail": "A valid token for a deleted account is refused",
+        "fail": "404"
+      },
+      {
+        "step": "Validate the input",
+        "detail": "Known category, positive number, income already set",
+        "fail": "400"
+      },
+      {
+        "step": "Total this month",
+        "detail": "Summed in SQL, not in Python"
+      },
+      {
+        "step": "Compare with the limit",
+        "detail": "Over the limit needs confirm set to true",
+        "fail": "400"
+      },
+      {
+        "step": "Save the spending",
+        "detail": "Committed, then acknowledged",
+        "ok": "200"
+      }
+    ],
+    "decisions": [
+      {
+        "choice": "Derive totals from spending records",
+        "reason": "A stored running total can drift from the records behind it. A sum cannot."
+      },
+      {
+        "choice": "Warn first, then accept a confirmation",
+        "reason": "People do overspend on purpose. The API should make that explicit, not impossible."
+      }
+    ],
+    "next": "Store money as decimals instead of floats, and make a repeated income request in the same month safe."
+  },
+  {
+    "id": "nurse_etr",
+    "name": "Nurse ETR Agent",
+    "repo": "https://github.com/yusuf-muibi/nurse-etr-agent",
+    "purpose": "Turns a nurse's plain message into structured patient records: registrations, vitals, diagnoses, prescriptions and appointments.",
+    "stack": [
+      "FastAPI",
+      "Gemini API",
+      "APScheduler",
+      "SQLAlchemy",
+      "SQLite"
+    ],
+    "tests_passing": 14,
+    "trace_title": "POST /agent/message",
+    "trace": [
+      {
+        "step": "Check the shared secret",
+        "detail": "Constant time comparison, enforced once a secret is configured",
+        "fail": "401"
+      },
+      {
+        "step": "Log the request",
+        "detail": "Sender and length only, never the patient text"
+      },
+      {
+        "step": "Ask the model for JSON",
+        "detail": "One intent from a fixed list, plus its fields",
+        "fail": "unknown"
+      },
+      {
+        "step": "Run the matching service",
+        "detail": "Ordinary Python writes the record. The model never touches the database"
+      },
+      {
+        "step": "Reply to the nurse",
+        "detail": "Fixed templates, not generated text",
+        "ok": "200"
+      }
+    ],
+    "decisions": [
+      {
+        "choice": "Use the model to read, not to act",
+        "reason": "It only picks an intent and fills fields. Code decides what is saved."
+      },
+      {
+        "choice": "Mock the model in tests",
+        "reason": "The suite runs without a key or a network and gives the same answer every time."
+      }
+    ],
+    "next": "Deliver reminders to the chat channel. Today they are scheduled and logged, not sent."
+  },
+  {
+    "id": "country_currency",
+    "name": "Country Currency API",
+    "repo": "https://github.com/yusuf-muibi/country-currency-api",
+    "purpose": "Combines two public data sources, countries and exchange rates, into one API with filters, sorting and a generated summary image.",
+    "stack": [
+      "FastAPI",
+      "SQLAlchemy",
+      "MySQL",
+      "httpx",
+      "Pillow"
+    ],
+    "tests_passing": 12,
+    "trace_title": "POST /countries/refresh",
+    "trace": [
+      {
+        "step": "Fetch both sources",
+        "detail": "30 second timeout on each",
+        "fail": "503"
+      },
+      {
+        "step": "Join rate to country",
+        "detail": "Countries with no currency or no known rate are handled separately"
+      },
+      {
+        "step": "Update or insert",
+        "detail": "A second refresh updates rows and creates no duplicates"
+      },
+      {
+        "step": "Draw the summary",
+        "detail": "The image is cached and served from its own route",
+        "ok": "200"
+      }
+    ],
+    "decisions": [
+      {
+        "choice": "Fail before writing",
+        "reason": "If either source is down, the last good data stays available."
+      }
+    ],
+    "next": "Replace the placeholder GDP estimate, which uses a random multiplier, with a real data source."
+  }
+]

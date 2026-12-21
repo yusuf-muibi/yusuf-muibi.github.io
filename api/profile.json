@@ -1,0 +1,53 @@
+{
+  "name": "Yusuf Muibi",
+  "role": "Backend and AI engineer, project delivery",
+  "location": "Lagos, Nigeria",
+  "summary": "I build APIs and AI features in Python, and I run the projects that get them shipped.",
+  "now": [
+    "Energy Management Operations Analyst, IHS Towers",
+    "AI Software Engineer, Ace Embedded"
+  ],
+  "stack": {
+    "languages": [
+      "Python",
+      "SQL",
+      "JavaScript"
+    ],
+    "backend": [
+      "FastAPI",
+      "Flask",
+      "Node.js",
+      "Express"
+    ],
+    "data": [
+      "PostgreSQL",
+      "MySQL",
+      "SQLite",
+      "MongoDB",
+      "Redis",
+      "SQLAlchemy",
+      "Alembic"
+    ],
+    "ai": [
+      "Gemini API",
+      "structured extraction"
+    ],
+    "delivery": [
+      "Docker",
+      "Git",
+      "pytest",
+      "Power BI"
+    ]
+  },
+  "education": [
+    "Executive Masters in Data Science Management, Rome Business School Nigeria (in progress)",
+    "BSc Computer Science, First Class, Ladoke Akintola University of Technology",
+    "HND Computer Engineering, Distinction, Federal Polytechnic Ilaro",
+    "ALX Software Engineering Programme"
+  ],
+  "open_to": [
+    "Backend engineering",
+    "AI engineering",
+    "Technical project delivery"
+  ]
+}
