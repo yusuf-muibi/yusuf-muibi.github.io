@@ -8,7 +8,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 ROOT = Path(__file__).parent
-SECTIONS = ("profile", "projects", "delivery", "roadmap", "contact")
+SECTIONS = ("profile", "projects", "experiments", "delivery", "roadmap", "contact")
 
 
 def load():

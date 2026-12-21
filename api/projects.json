@@ -94,7 +94,7 @@
       "SQLAlchemy",
       "SQLite"
     ],
-    "tests_passing": 56,
+    "tests_passing": 74,
     "trace_title": "POST /agent/message",
     "trace": [
       {
@@ -147,8 +147,8 @@
         "reason": "If a frequency is unclear, no reminder is set and the nurse is told."
       },
       {
-        "choice": "Sent means accepted",
-        "reason": "A reminder is marked as sent only when the webhook accepts it. A failed one is tried again."
+        "choice": "Name every AI failure",
+        "reason": "A rejected key or a used up quota gets its own error code, and the nurse is told that nothing was saved."
       }
     ],
     "next": "Move from SQLite to PostgreSQL and confirm the reminder format against a live chat channel."

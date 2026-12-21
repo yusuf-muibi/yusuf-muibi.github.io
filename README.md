@@ -31,6 +31,6 @@ The pauses are staged, the numbers are not: status codes, byte counts and timing
 curl https://yusuf-muibi.github.io/api/projects.json
 ```
 
-Routes: `profile`, `projects`, `delivery`, `roadmap`, `contact`.
+Routes: `profile`, `projects`, `experiments`, `delivery`, `roadmap`, `contact`.
 
 Code is under the MIT license. The Courier Prime font is under the SIL Open Font License, see `assets/FONT_LICENSE.txt`.
