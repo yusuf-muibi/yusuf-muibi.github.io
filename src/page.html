@@ -33,6 +33,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       {% endfor %}
       </ul>
     </li>
+    <li><a href="#experiments">experiments</a></li>
     <li><a href="#delivery">delivery</a></li>
     <li><a href="#roadmap">roadmap</a></li>
     <li><a href="#background">background</a></li>
@@ -99,6 +100,24 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     </dl>
   </article>
   {% endfor %}
+</section>
+
+<section id="experiments">
+  <h2>Experiments</h2>
+  <p>{{ experiments.summary }}</p>
+  <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">Simple method</th><th scope="col">Network</th><th scope="col">What I learned</th></tr></thead>
+    <tbody>
+    {% for r in experiments.results %}
+      <tr><td>{{ r.task }}</td><td>{{ r.simple_method }}: {{ "%.2f" | format(r.simple_error) }}</td><td>{{ r.network }}: {{ "%.2f" | format(r.network_error) }}</td><td>{{ r.lesson }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <dl class="facts">
+    <div><dt>Built with</dt><dd>TensorFlow, scikit-learn, NumPy</dd></div>
+    <div><dt>Tests</dt><dd>{{ experiments.tests_passing }} passing</dd></div>
+    <div><dt>Code</dt><dd><a href="{{ experiments.repo }}">{{ experiments.repo | replace("https://github.com/", "") }}</a></dd></div>
+  </dl>
 </section>
 
 <section id="delivery">

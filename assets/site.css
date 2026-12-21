@@ -34,7 +34,7 @@ main>section{border-top:1px solid var(--rule);margin-top:4.5rem;padding-top:2.25
 article{padding-top:2.75rem}
 article.plain{padding-top:1.75rem}
 
-.console{display:grid;grid-template-columns:17rem minmax(0,1fr);margin-top:2.25rem;border:1px solid var(--rule);background:var(--panel);font-family:var(--type);font-size:1rem}
+.console{display:grid;grid-template-columns:19rem minmax(0,1fr);margin-top:2.25rem;border:1px solid var(--rule);background:var(--panel);font-family:var(--type);font-size:1rem}
 .routes{border-right:1px solid var(--rule)}
 .routes a{display:block;padding:.7rem 1rem;color:var(--quiet);text-decoration:none;border-left:3px solid transparent}
 .routes a:hover{color:var(--text)}

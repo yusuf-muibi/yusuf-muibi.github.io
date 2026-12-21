@@ -57,7 +57,7 @@ async function boot() {
   await pause(350);
   let bytes = 0, failed = 0;
   for (const name of ROUTES) {
-    const label = (narrow ? `${name} `.padEnd(11, ".") : `GET /api/${name}.json `.padEnd(26, ".")) + " ";
+    const label = (narrow ? `${name} `.padEnd(13, ".") : `GET /api/${name}.json `.padEnd(28, ".")) + " ";
     const request = getFile(name).catch((error) => ({ error }));
     for (let i = 0; i < 5 && !skipping; i++) {
       screen.textContent = log + label + FRAMES[i % 4];
@@ -82,7 +82,7 @@ async function boot() {
 /* Print each part of the page when it is first reached. */
 const parts = [];
 function prepare() {
-  const groups = $$("main > header, main > section > h2, main > section > p, main > section > article, #roadmap tr, #background .case, #contact .links");
+  const groups = $$("main > header, main > section > h2, main > section > p, main > section > article, #roadmap tr, #experiments tr, #experiments .facts, #background .case, #contact .links");
   for (const group of groups) {
     let blocks = [group];
     if (group.matches("header, article")) blocks = $$(":scope > *:not(.split):not(.case), :scope > .split > .trace, :scope > .split > .notes > *, :scope > .case > *", group);
@@ -215,7 +215,7 @@ function execute(line) {
   }
   if (verb === "open" && noun) {
     const target = document.getElementById(noun);
-    return target && target.closest("main") ? jump(target) : say("Section not found", "Try: projects, delivery, roadmap, background, contact", "bad");
+    return target && target.closest("main") ? jump(target) : say("Section not found", "Try: projects, experiments, delivery, roadmap, background, contact", "bad");
   }
   say("Command not found", `${verb} is not a command here. Type help to see what is.`, "bad");
 }

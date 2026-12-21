@@ -33,6 +33,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         <li><a href="#country_currency">country_currency</a></li>
       </ul>
     </li>
+    <li><a href="#experiments">experiments</a></li>
     <li><a href="#delivery">delivery</a></li>
     <li><a href="#roadmap">roadmap</a></li>
     <li><a href="#background">background</a></li>
@@ -48,6 +49,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     <div class="routes">
       <a href="api/profile.json" data-route="profile">GET /api/profile.json</a>
       <a href="api/projects.json" data-route="projects">GET /api/projects.json</a>
+      <a href="api/experiments.json" data-route="experiments">GET /api/experiments.json</a>
       <a href="api/delivery.json" data-route="delivery">GET /api/delivery.json</a>
       <a href="api/roadmap.json" data-route="roadmap">GET /api/roadmap.json</a>
       <a href="api/contact.json" data-route="contact" aria-current="true">GET /api/contact.json</a>
@@ -148,15 +150,15 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         <p>It only picks an intent and fills fields. Code decides what is saved.</p>
         <h4>Never guess a dose interval</h4>
         <p>If a frequency is unclear, no reminder is set and the nurse is told.</p>
-        <h4>Sent means accepted</h4>
-        <p>A reminder is marked as sent only when the webhook accepts it. A failed one is tried again.</p>
+        <h4>Name every AI failure</h4>
+        <p>A rejected key or a used up quota gets its own error code, and the nurse is told that nothing was saved.</p>
         <h4>What I would change next</h4>
         <p>Move from SQLite to PostgreSQL and confirm the reminder format against a live chat channel.</p>
       </div>
     </div>
     <dl class="facts">
       <div><dt>Built with</dt><dd>FastAPI, Gemini API, APScheduler, SQLAlchemy, SQLite</dd></div>
-      <div><dt>Tests</dt><dd>56 passing</dd></div>
+      <div><dt>Tests</dt><dd>74 passing</dd></div>
       <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/nurse-etr-agent">yusuf-muibi/nurse-etr-agent</a></dd></div>
     </dl>
   </article>
@@ -196,6 +198,23 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/country-currency-api">yusuf-muibi/country-currency-api</a></dd></div>
     </dl>
   </article>
+</section>
+
+<section id="experiments">
+  <h2>Experiments</h2>
+  <p>Neural networks in TensorFlow, rebuilt from my class exercises. Each one is compared with the simplest method that could do the same job. Error is RMSE averaged over five runs, so lower is better.</p>
+  <table>
+    <thead><tr><th scope="col">Task</th><th scope="col">Simple method</th><th scope="col">Network</th><th scope="col">What I learned</th></tr></thead>
+    <tbody>
+      <tr><td>Hourly wage, 25 rows</td><td>Linear regression: 4.04</td><td>Network, scaled target: 4.54</td><td>My first version scored 76.65, worse than guessing, because I had not scaled the target.</td></tr>
+      <tr><td>Tomorrow&#39;s temperature</td><td>Average of the last 14 days: 2.58</td><td>LSTM: 2.65</td><td>The remaining error is mostly noise, so I would not deploy the LSTM here.</td></tr>
+    </tbody>
+  </table>
+  <dl class="facts">
+    <div><dt>Built with</dt><dd>TensorFlow, scikit-learn, NumPy</dd></div>
+    <div><dt>Tests</dt><dd>12 passing</dd></div>
+    <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/mlfoundations">yusuf-muibi/mlfoundations</a></dd></div>
+  </dl>
 </section>
 
 <section id="delivery">
