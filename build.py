@@ -1,4 +1,4 @@
-"""Build the site: one content file in, a command line, a plain page and a JSON API out.
+"""Build the site: one content file in, a command line, a portfolio page and a JSON API out.
 
 Usage: python build.py
 """
@@ -32,7 +32,7 @@ def render(content):
     }
     # "<" is escaped so that no text can close the script element that carries the data.
     data = json.dumps({name: content[name] for name in SECTIONS}, ensure_ascii=False).replace("<", "\\u003c")
-    for template in ("index.html", "plain.html"):
+    for template in ("index.html", "portfolio.html"):
         files[template] = env.get_template(template).render(
             **content, sections=SECTIONS, sample=files["api/contact.json"], data=Markup(data)
         ) + "\n"

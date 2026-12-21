@@ -3,21 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yusuf Muibi, backend and AI engineer</title>
-<meta name="description" content="I build APIs and AI features in Python, and I run the projects that get them shipped.">
-<meta property="og:title" content="Yusuf Muibi, backend and AI engineer">
-<meta property="og:description" content="I build APIs and AI features in Python, and I run the projects that get them shipped.">
-<meta name="theme-color" content="#12242b">
+<title>Yusuf Muibi, backend, AI, data science and project management</title>
+<meta name="description" content="I build backend systems and AI features, turn messy data into decisions, and manage the projects that get it all shipped.">
+<meta property="og:title" content="Yusuf Muibi, backend, AI, data science and project management">
+<meta property="og:description" content="I build backend systems and AI features, turn messy data into decisions, and manage the projects that get it all shipped.">
+<meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<script>
+// Hide the page for the start up sequence. If the main script never arrives, show everything.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("motion", "booting");
+  setTimeout(function () { if (!window.siteReady) document.documentElement.className = ""; }, 4000);
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div id="boot" aria-hidden="true"><pre></pre><p>Tap or press any key to skip</p></div>
 <div class="frame">
 <nav aria-label="Contents">
-  <a class="me" href="./">yusuf_muibi</a>
+  <a class="me" href="#top">yusuf_muibi</a>
   <ul>
+    <li><a href="./">back to command line</a></li>
     <li><a href="#projects">projects</a>
       <ul>
         <li><a href="#penvia">penvia</a></li>
@@ -30,13 +39,12 @@
     <li><a href="#roadmap">roadmap</a></li>
     <li><a href="#background">background</a></li>
     <li><a href="#contact">contact</a></li>
-    <li><a href="./">command line</a></li>
   </ul>
 </nav>
 <main id="main">
 <header id="top">
   <h1>Yusuf Muibi</h1>
-  <p class="lead">I build APIs and AI features in Python, and I run the projects that get them shipped.</p>
+  <p class="lead">I build backend systems and AI features, turn messy data into decisions, and manage the projects that get it all shipped.</p>
   <p>Based in Lagos, Nigeria. By day I analyse operations across more than 500 telecom sites at IHS Towers. I am also an AI Software Engineer at Ace Embedded.</p>
   <section class="console" aria-label="Site API">
     <div class="routes">
@@ -261,7 +269,7 @@
 
 <section id="contact">
   <h2>Contact</h2>
-  <p>I am open to backend, AI engineering and technical project delivery roles.</p>
+  <p>I am open to backend, AI engineering, data science and project management roles.</p>
   <p class="links"><a href="mailto:muibiyusuf01@gmail.com">muibiyusuf01@gmail.com</a> <a href="https://github.com/yusuf-muibi">GitHub</a> <a href="https://www.linkedin.com/in/yusufmuibi">LinkedIn</a></p>
 </section>
 </main>

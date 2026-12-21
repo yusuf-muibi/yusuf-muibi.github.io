@@ -1,8 +1,8 @@
 {
   "name": "Yusuf Muibi",
-  "role": "Backend and AI engineer, project delivery",
+  "role": "Backend and AI engineer, data scientist, project manager",
   "location": "Lagos, Nigeria",
-  "summary": "I build APIs and AI features in Python, and I run the projects that get them shipped.",
+  "summary": "I build backend systems and AI features, turn messy data into decisions, and manage the projects that get it all shipped.",
   "now": [
     "Energy Management Operations Analyst, IHS Towers",
     "AI Software Engineer, Ace Embedded"
@@ -56,6 +56,7 @@
   "open_to": [
     "Backend engineering",
     "AI engineering",
-    "Technical project delivery"
+    "Data science",
+    "Project management"
   ]
 }

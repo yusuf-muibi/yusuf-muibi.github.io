@@ -22,7 +22,7 @@ def test_every_section_is_served_as_json():
         assert json.loads(FILES[f"api/{name}.json"]) == load()[name]
 
 
-@pytest.mark.parametrize("name", ["index.html", "plain.html"])
+@pytest.mark.parametrize("name", ["index.html", "portfolio.html"])
 def test_internal_links_point_at_something(name):
     page = FILES[name]
     ids = set(re.findall(r'id="([^"]+)"', page))
@@ -30,9 +30,9 @@ def test_internal_links_point_at_something(name):
         assert target in ids
 
 
-@pytest.mark.parametrize("name", ["index.html", "plain.html"])
+@pytest.mark.parametrize("name", ["index.html", "portfolio.html"])
 def test_local_files_exist(name):
-    for path in re.findall(r'(?:href|src)="((?:assets/|api/|plain)[^"]+)"', FILES[name]):
+    for path in re.findall(r'(?:href|src)="((?:assets/|api/|portfolio)[^"]+)"', FILES[name]):
         assert (ROOT / path).exists(), path
 
 

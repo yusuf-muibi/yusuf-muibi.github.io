@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>{{ profile.name }}, backend and AI engineer</title>
+<title>{{ profile.name }}, backend, AI, data science and project management</title>
 <meta name="description" content="{{ profile.summary }} This looks like a boring command line. Try to break it.">
-<meta property="og:title" content="{{ profile.name }}, backend and AI engineer">
+<meta property="og:title" content="{{ profile.name }}, backend, AI, data science and project management">
 <meta property="og:description" content="This looks like a boring command line. Try to break it.">
 <meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -13,13 +13,13 @@
 <link rel="stylesheet" href="assets/term.css">
 </head>
 <body>
-<a class="skip" href="plain.html">Read the plain version instead</a>
+<a class="skip" href="portfolio.html">Go straight to the portfolio</a>
 <main id="screen">
   <div id="log" role="log" aria-label="Command line output">
     <div id="static">
       <h1>{{ profile.name }}</h1>
       <p>{{ profile.summary }}</p>
-      <p>Based in {{ profile.location }}. <a href="plain.html">Read the plain version</a>, or write to <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>.</p>
+      <p>Based in {{ profile.location }}. <a href="portfolio.html">Go straight to the portfolio</a>, or write to <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>.</p>
     </div>
   </div>
   <form id="line" autocomplete="off" hidden>
@@ -28,11 +28,12 @@
   </form>
 </main>
 <aside id="watch" aria-hidden="true" hidden><p>visitor.log<span>stays in your browser</span></p><div></div></aside>
-<p id="tip" class="skip">Type help for a list of commands. Tab completes a word. Escape leaves a game.</p>
+<p id="tip" class="skip">Type help for a list of commands. Tab completes a word. 0 or Escape goes back to the start.</p>
 <footer id="bar" hidden>
+  <button id="back" type="button">0 back to start</button>
   <div id="keys" role="group" aria-label="Quick commands"></div>
   <button id="score" type="button" title="Trophies found"></button>
-  <a href="plain.html">plain version</a>
+  <a href="portfolio.html">portfolio</a>
 </footer>
 <noscript><style>#bar,#line{display:none}</style></noscript>
 <script type="application/json" id="data">{{ data }}</script>

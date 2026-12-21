@@ -89,7 +89,7 @@ const REMARKS = {
   vim: "visitor opened vim. Notifying next of kin.", rm: "visitor is deleting everything. Checking backups.", stack: "visitor is counting my tools",
   curl: "a real request, at last", git: "visitor wants proof. Fair.", color: "redecorating", cls: "visitor cleaned up after themselves", sudo: "privilege escalation attempted, politely",
   coffee: "teapot online", tracert: "sending a packet into Lagos traffic. Godspeed.", history: "visitor is watching themselves now", trophies: "competitive visitor detected",
-  plain: "visitor chose the version without jokes. Noted.", nepa: "voltage low",
+  portfolio: "visitor chose the version without jokes. Noted.", nepa: "voltage low",
 };
 
 function startWatching() {
@@ -117,7 +117,7 @@ function startWatching() {
   document.addEventListener("pointerover", (event) => {
     const text = event.target.closest?.("button,a")?.textContent.trim();
     if (/^(6 +)?hire$/.test(text)) once("hover", "pointer over hire. Hesitating. Take your time.", "hot");
-    if (text === "plain version") once("plain", "pointer near plain version. Was it something I said?");
+    if (/^(7 +)?portfolio$/.test(text)) once("portfolio", "pointer near the portfolio. That one behaves itself.");
   });
 }
 
@@ -141,7 +141,7 @@ const COUNT = Object.keys(TROPHIES).length;
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem("trophies") || "[]").filter((t) => t in TROPHIES)); } catch { /* private window */ }
 
-function showScore() { $("score").textContent = `trophies ${found.size}/${COUNT}`; }
+function showScore() { $("score").replaceChildren(c("label", "trophies "), `${found.size}/${COUNT}`); }
 async function earn(id) {
   if (found.has(id)) return;
   found.add(id);
@@ -159,8 +159,10 @@ async function earn(id) {
 /* ---------- Modes: a game takes over the prompt until the visitor leaves ---------- */
 
 let mode = null, here = [];
+let fresh = true;      // the first screen is showing, so there is nothing to go back to
+let homeNext = false;  // "back to start" was pressed while something was running
 const path = () => "C:\\yusuf" + here.map((p) => "\\" + p).join("");
-const HOME_KEYS = ["attack", "debug", "train", "dose", "projects", "hire", "help"];
+const HOME_KEYS = ["attack", "debug", "train", "dose", "whoami", "hire", "help"];
 
 function setKeys(list) {
   keys.replaceChildren(...list.map((k) => {
@@ -180,14 +182,23 @@ function refresh() {
     b.type = "button";
     b.addEventListener("click", stop);
     keys.replaceChildren(b);
-  } else setKeys(mode ? [...mode.keys(), ["leave", "q"]] : HOME_KEYS);
+  } else setKeys(mode ? mode.keys() : HOME_KEYS);
+  $("back").hidden = fresh;
   suggest();
 }
 function stop() { stopped = true; }
-async function leave() {
-  const line = mode?.goodbye;
+function goHome() {
+  if (busy) { homeNext = true; stop(); } else submit("0");
+}
+async function home() {
+  if (mode?.goodbye) note(mode.goodbye);
   mode = null;
-  if (line) await quiet(line);
+  here = [];
+  anchor = null;
+  log.replaceChildren();
+  hurry = true;
+  await intro();
+  scrollTo(0, 0);
 }
 
 /* ---------- Facts, from the same file as the JSON API ---------- */
@@ -214,12 +225,12 @@ async function showWork(d) {
   if (d.link) await row(c("dim", "live"), link(d.link.replace("https://", ""), d.link));
 }
 async function about() {
-  await say(c("strong", "Yusuf Muibi"), ". Backend and AI engineer, Lagos.");
+  await say(c("strong", "Yusuf Muibi"), ". Backend and AI engineer, data scientist and project manager. Lagos.");
   await gap();
   await row(c("dim", "by day"), "Energy Management Operations Analyst at IHS Towers. I keep the numbers honest for more than 500 telecom sites.");
   await row(c("dim", "also by day"), "AI Software Engineer at Ace Embedded. I helped build CurateLearn.");
   await row(c("dim", "by night"), "An Executive Masters in Data Science Management. Sleep is in the backlog.");
-  await row(c("dim", "known for"), "Finding out why the number is wrong, then making sure it cannot be wrong that way again.");
+  await row(c("dim", "known for"), "Finding out why the number is wrong, getting the right people in a room, and making sure it cannot go wrong that way again.");
   await gap();
   await say("Keep reading: ", pick("projects"), "  ", pick("work"), "  ", pick("stack"), "  ", pick("education"));
 }
@@ -258,7 +269,7 @@ const GAMES = [
 ];
 async function menu() {
   let n = 1;
-  for (const [name, text] of [...GAMES, ["whoami", "Fine, who is this person?"], ["hire", "Skip to the good part"]]) {
+  for (const [name, text] of [...GAMES, ["whoami", "Fine, who is this person?"], ["hire", "Skip to the good part"], ["portfolio", "Go straight to my portfolio"]]) {
     await row(pick(`${n++}  ${name}`, name), text, "8.5rem");
   }
 }
@@ -282,7 +293,7 @@ const commands = {
       ["dir", "List files. Also ls, cd, type, cat, tree"], ["curl api/contact.json", "Every fact here is also a JSON file"],
       ["stack | grep SQL", "Pipes work"], ["color 0a", "Paint it like 1995. color alone resets it"],
       ["top", "What is running"], ["ping lagos", "Check whether I might be awake"],
-      ["trophies", "12 hidden things. Hints included"], ["cls", "Clear the screen"], ["plain", "The version without the jokes"],
+      ["trophies", "12 hidden things. Hints included"], ["cls", "Clear the screen"], ["portfolio", "The version without the jokes"], ["0", "Back to the start, from anywhere"],
     ]);
     await quiet("Not everything is listed. Obviously.");
   },
@@ -452,7 +463,7 @@ const commands = {
   echo: async (args) => say(args.join(" ") || "Hello? Hello? Hello?"),
   date: async () => say(`${lagos({ dateStyle: "full", timeStyle: "short" })}, Lagos time`),
   ver: async () => say("Yusuf Muibi [Version 1.0, in active development]"),
-  plain: async () => { await say("Opening the version without the jokes..."); await wait(300); location.href = "plain.html"; },
+  portfolio: async () => { await say("Opening my portfolio..."); await wait(300); location.href = "portfolio.html"; },
   vim: async () => {
     let tries = 0;
     mode = {
@@ -464,7 +475,7 @@ const commands = {
       },
     };
     for (let i = 0; i < 5; i++) await quiet("~");
-    await say("You are in vim now. The leave button is only decoration.");
+    await say("You are in vim now. Can you get out the proper way? (0 still works. I am not a monster.)");
   },
   rm: async () => {
     for (const name of ["C:\\yusuf\\projects", "C:\\yusuf\\work", "C:\\yusuf\\career", "C:\\yusuf\\your_browser_history"]) { await wait(420); await say(c("bad", "deleted "), name); }
@@ -503,7 +514,7 @@ const commands = {
 };
 const ALIASES = { ls: "dir", cat: "type", clear: "cls", man: "help", "?": "help", about: "whoami", yusuf: "whoami", skills: "stack", email: "contact", del: "rm", format: "rm",
   traceroute: "tracert", vi: "vim", nano: "vim", emacs: "vim", tea: "coffee", light: "nepa", ps: "top", tasklist: "top", quit: "exit", logout: "exit", time: "date", delivery: "work",
-  background: "education", score: "trophies", neofetch: "whoami", start: "open", jobs: "hire", home: "menu", hack: "attack", profile: "whoami", findstr: "grep" };
+  background: "education", score: "trophies", neofetch: "whoami", start: "open", jobs: "hire", plain: "portfolio", cv: "portfolio", resume: "portfolio", hack: "attack", profile: "whoami", findstr: "grep" };
 const resolve = (name) => { const n = name.toLowerCase(); return ALIASES[n] || n; };
 
 async function run(name, args = []) { await commands[name](args); }
@@ -512,7 +523,7 @@ async function runLine(text) {
   const stages = parse(text).filter((s) => s.length);
   if (!stages.length) return;
   const [first, ...filters] = stages;
-  if (/^[1-6]$/.test(first[0]) && first.length === 1) first[0] = [...GAMES.map((g) => g[0]), "whoami", "hire"][first[0] - 1];
+  if (/^[1-7]$/.test(first[0]) && first.length === 1) first[0] = [...GAMES.map((g) => g[0]), "whoami", "hire", "portfolio"][first[0] - 1];
   const name = resolve(first[0]);
   if (!Object.hasOwn(commands, name)) {
     if (project(name) || data.roadmap.some((r) => r.id === name) || data.delivery.some((d) => d.id === name)) return run("open", [name]);
@@ -525,7 +536,7 @@ async function runLine(text) {
 
   const bad = filters.find((f) => resolve(f[0]) !== "grep" || !f[1]);
   if (bad) return say("After a pipe I only know grep, with a word to look for.");
-  if (["attack", "debug", "train", "dose", "hire", "vim", "cls", "plain"].includes(name)) return say(`${name} does not fit through a pipe.`);
+  if (["attack", "debug", "train", "dose", "hire", "vim", "cls", "portfolio"].includes(name)) return say(`${name} does not fit through a pipe.`);
   const box = el("div");
   target = box;
   try { await run(name, first.slice(1)); } finally { target = log; }
@@ -669,7 +680,7 @@ async function debug() {
     keys: () => BUGS[n].code.map((_, i) => String(i + 1)),
     handle: async (text) => {
       const guess = Number(text.trim().replace(/^line\s*/i, "")), bug = BUGS[n];
-      if (!Number.isInteger(guess) || guess < 1 || guess > bug.code.length) return say(`A line number, 1 to ${bug.code.length}. Or `, pick("q"), " to leave.");
+      if (!Number.isInteger(guess) || guess < 1 || guess > bug.code.length) return say(`A line number, 1 to ${bug.code.length}. `);
       if (guess !== bug.answer && !bug.also?.includes(guess)) {
         lines[guess - 1].classList.add("wrong");
         note(`line ${guess} has been wrongly accused`, "bad");
@@ -785,15 +796,15 @@ async function dose(args) {
 /* ---------- hire ---------- */
 
 async function hire() {
-  const roles = ["Backend engineering", "AI engineering", "Technical project delivery", "Something else"];
+  const roles = ["Backend engineering", "AI engineering", "Data science", "Project management", "Something else"];
   let role = null;
   mode = {
     prompt: "ticket>", goodbye: "Ticket closed. It can be reopened. It wants to be reopened.",
-    keys: () => (role ? [["skip", "skip"]] : ["1", "2", "3", "4"]),
+    keys: () => (role ? [["skip", "skip"]] : ["1", "2", "3", "4", "5"]),
     handle: async (text) => {
       const word = text.trim();
       if (!role) {
-        if (!/^[1-4]$/.test(word)) return say("1, 2, 3 or 4. I kept the form short for you.");
+        if (!/^[1-5]$/.test(word)) return say("1 to 5. I kept the form short for you.");
         role = roles[word - 1];
         await say("What needs building or fixing? One line is enough. Or ", pick("skip"), ".");
         return;
@@ -825,14 +836,15 @@ let place = 0, played = new Set();
 async function submit(text) {
   if (busy) return;
   const typed = text.trim();
-  busy = true; stopped = false; hurry = false;
+  const back = /^(0|home|menu|back|back to start|start over)$/i.test(typed) || (mode && !mode.own && /^(q|quit|exit|leave|\.\.)$/i.test(typed));
+  busy = true; stopped = false; hurry = false; fresh = back;
   input.value = "";
   anchor = el("div", "", $("prompt").textContent + " ", c("typed", typed));
   log.append(anchor);
   if (typed) { history.push(typed); place = history.length; }
   refresh();
   try {
-    if (mode && !mode.own && /^(q|quit|exit|leave|\.\.)$/i.test(typed)) await leave();
+    if (back) await home();
     else if (mode) await mode.handle(text);
     else {
       const name = resolve(typed.split(/\s/)[0] || "");
@@ -847,11 +859,12 @@ async function submit(text) {
     if (error instanceof Stop) { stopped = false; log.append(el("div", "", c("dim", "^C"))); }
     else { console.error(error); log.append(el("div", "", c("bad", "That one is my bug, not yours. "), link("Tell me about it", `mailto:${data.contact.email}?subject=${encodeURIComponent("Bug in your command line")}`))); }
   }
-  if (log.lastChild) log.append(el("div", "", ""));
+  if (log.lastChild && !back) log.append(el("div", "", pick("0  back to start", "0")), el("div", "", ""));
   while (log.children.length > 900) log.firstChild.remove();
   busy = false; stopped = false;
   refresh();
   follow();
+  if (homeNext) { homeNext = false; return submit("0"); }
   if (mouse) input.focus({ preventScroll: true });
 }
 
@@ -896,7 +909,7 @@ addEventListener("keydown", (event) => {
   const cancel = event.key === "Escape" || (event.ctrlKey && event.key.toLowerCase() === "c" && getSelection().isCollapsed);
   if (cancel) {
     if (busy) stop();
-    else if (mode) submit(mode.own ? "^C" : "q");
+    else if (mode) goHome();
     else { input.value = ""; suggest(); }
   } else if (busy && !event.metaKey && !event.altKey && !event.ctrlKey) hurry = true;
   else if (mouse && document.activeElement === document.body && event.key.length === 1 && !event.ctrlKey && !event.metaKey) input.focus();
@@ -905,9 +918,26 @@ $("screen").addEventListener("click", (event) => {
   if (busy) { hurry = true; return; }
   if (mouse && getSelection().isCollapsed && !event.target.closest("a,button")) input.focus({ preventScroll: true });
 });
-$("score").addEventListener("click", () => submit(mode ? "" : "trophies"));
+$("score").addEventListener("click", () => { mode = null; submit("trophies"); });
+$("back").addEventListener("click", goHome);
 
 /* ---------- Start ---------- */
+
+async function intro() {
+  anchor = await quiet("Yusuf Muibi [Version 1.0, in active development]"); // keeps the name in view on a phone
+  await quiet("(c) Lagos, Nigeria. All bugs reserved.");
+  await gap();
+  const name = el("h1", "big", "");
+  log.append(name);
+  for (let i = 1; i < data.profile.name.length && !calm && !hurry; i++) { name.textContent = data.profile.name.slice(0, i); await wait(45); }
+  name.textContent = data.profile.name;
+  await typeOut(data.profile.summary, "", 9);
+  await gap();
+  await say("This looks like a boring command line. It is. Go on, try to break something:");
+  await gap();
+  await menu();
+  await gap();
+}
 
 async function start() {
   log.replaceChildren();
@@ -917,23 +947,13 @@ async function start() {
   startWatching();
   busy = true;
   refresh();
-  try {
-    anchor = await quiet("Yusuf Muibi [Version 1.0, in active development]"); // keeps the name in view on a phone
-    await quiet("(c) Lagos, Nigeria. All bugs reserved.");
-    await gap();
-    const name = el("h1", "big", "");
-    log.append(name);
-    if (calm) name.textContent = data.profile.name;
-    else for (let i = 1; i <= data.profile.name.length; i++) { name.textContent = data.profile.name.slice(0, i); await wait(45); }
-    name.textContent = data.profile.name;
-    await typeOut(data.profile.summary, "", 9);
-    await gap();
-    await say("This looks like a boring command line. It is. Go on, try to break something:");
-    await gap();
-    await menu();
-    await gap();
-  } catch (error) { if (!(error instanceof Stop)) throw error; }
-  busy = false; stopped = false; hurry = false;
+  try { await intro(); }
+  catch (error) {
+    if (!(error instanceof Stop)) throw error;
+    stopped = false;
+    await home(); // stopping the introduction still leaves a complete first screen
+  }
+  busy = false; stopped = false; hurry = false; homeNext = false;
   refresh();
   const asked = resolve(decodeURIComponent(location.hash.slice(1)));
   if (Object.hasOwn(commands, asked) || project(asked)) submit(asked);

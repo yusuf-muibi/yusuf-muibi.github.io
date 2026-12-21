@@ -3,21 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ profile.name }}, backend and AI engineer</title>
+<title>{{ profile.name }}, backend, AI, data science and project management</title>
 <meta name="description" content="{{ profile.summary }}">
-<meta property="og:title" content="{{ profile.name }}, backend and AI engineer">
+<meta property="og:title" content="{{ profile.name }}, backend, AI, data science and project management">
 <meta property="og:description" content="{{ profile.summary }}">
-<meta name="theme-color" content="#12242b">
+<meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<script>
+// Hide the page for the start up sequence. If the main script never arrives, show everything.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("motion", "booting");
+  setTimeout(function () { if (!window.siteReady) document.documentElement.className = ""; }, 4000);
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div id="boot" aria-hidden="true"><pre></pre><p>Tap or press any key to skip</p></div>
 <div class="frame">
 <nav aria-label="Contents">
-  <a class="me" href="./">yusuf_muibi</a>
+  <a class="me" href="#top">yusuf_muibi</a>
   <ul>
+    <li><a href="./">back to command line</a></li>
     <li><a href="#projects">projects</a>
       <ul>
       {% for p in projects %}
@@ -30,7 +39,6 @@
     <li><a href="#roadmap">roadmap</a></li>
     <li><a href="#background">background</a></li>
     <li><a href="#contact">contact</a></li>
-    <li><a href="./">command line</a></li>
   </ul>
 </nav>
 <main id="main">
@@ -154,7 +162,7 @@
 
 <section id="contact">
   <h2>Contact</h2>
-  <p>I am open to backend, AI engineering and technical project delivery roles.</p>
+  <p>I am open to backend, AI engineering, data science and project management roles.</p>
   <p class="links"><a href="mailto:{{ contact.email }}">{{ contact.email }}</a> <a href="{{ contact.github }}">GitHub</a> <a href="{{ contact.linkedin }}">LinkedIn</a></p>
 </section>
 </main>

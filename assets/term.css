@@ -46,6 +46,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 }
 .skip{position:absolute;left:-99rem}.skip:focus{left:1rem;top:1rem;background:var(--bg);z-index:3}
 #bar{position:sticky;bottom:0;display:flex;align-items:center;gap:1.5rem;padding:.55rem 1.5rem;background:var(--fg);color:var(--bg);font-size:1rem}
+#back{white-space:nowrap;font-weight:700;border:1px solid!important;padding:.1rem .6rem!important}#back[hidden]{display:none}
 #bar a{color:inherit;white-space:nowrap}
 #bar a:hover,#bar button:hover{background:var(--bg);color:var(--fg)}
 #bar :focus-visible{outline-color:var(--bg)}
@@ -53,7 +54,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:
 #keys button,#score{white-space:nowrap;padding:.15rem .2rem}
 #dark{position:fixed;inset:0;background:#000;color:#777;z-index:9;display:grid;place-items:center;padding:2rem;text-align:center}
 @media(max-width:600px){
-  body{font-size:1rem}main{padding:1rem 1rem 1.25rem}#bar{padding:.2rem 1rem .4rem;gap:0 1rem;flex-wrap:wrap;justify-content:space-between}#keys{flex:1 0 100%;border-bottom:1px solid}
+  body{font-size:1rem}main{padding:1rem 1rem 1.25rem}#bar{padding:.2rem 1rem .4rem;gap:0 1rem;flex-wrap:wrap;justify-content:space-between}#keys{flex:1 0 100%;order:-1;border-bottom:1px solid}#back{margin:.3rem 0}#back:not([hidden])~#score .label{display:none}
   #cmd,#ghost{font-size:1rem}#bar button,#bar a{padding:.5rem .2rem}
   .row{--w:7rem!important}.row.wide{--w:12rem!important}.row button,.row>span,.pick{padding:.2rem 0}
 }
