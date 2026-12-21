@@ -1,0 +1,23 @@
+{
+  "repo": "https://github.com/yusuf-muibi/mlfoundations",
+  "tests_passing": 12,
+  "summary": "Neural networks in TensorFlow, rebuilt from my class exercises. Each one is compared with the simplest method that could do the same job. Error is RMSE averaged over five runs, so lower is better.",
+  "results": [
+    {
+      "task": "Hourly wage, 25 rows",
+      "simple_method": "Linear regression",
+      "simple_error": 4.04,
+      "network": "Network, scaled target",
+      "network_error": 4.54,
+      "lesson": "My first version scored 76.65, worse than guessing, because I had not scaled the target."
+    },
+    {
+      "task": "Tomorrow's temperature",
+      "simple_method": "Average of the last 14 days",
+      "simple_error": 2.58,
+      "network": "LSTM",
+      "network_error": 2.65,
+      "lesson": "The remaining error is mostly noise, so I would not deploy the LSTM here."
+    }
+  ]
+}
