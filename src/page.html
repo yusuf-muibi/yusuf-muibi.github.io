@@ -135,7 +135,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     <div><dt>Now</dt><dd>{% for n in profile.now %}<span>{{ n }}</span>{% endfor %}</dd></div>
     <div><dt>Education</dt><dd>{% for e in profile.education %}<span>{{ e }}</span>{% endfor %}</dd></div>
     {% for area, tools in profile.stack.items() %}
-    <div><dt>{{ "AI" if area == "ai" else area | capitalize }}</dt><dd>{{ tools | join(", ") }}</dd></div>
+    <div><dt>{{ "AI" if area == "ai" else area | replace("_", " ") | capitalize }}</dt><dd>{{ tools | join(", ") }}</dd></div>
     {% endfor %}
   </dl>
 </section>
