@@ -63,7 +63,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
 <section id="projects">
   <h2>Projects</h2>
-  <p>Each entry follows one request through the system. Pick a red code to see that request refused. The runs are simulated here, and the replies are the ones the code returns.</p>
+  <p>Each entry follows one request through the system. The Test buttons send a bad request on purpose, to show how it is refused. These are simulations in your browser, with the replies the real code returns.</p>
   {% for p in projects %}
   <article id="{{ p.id }}">
     <h3>{{ p.name }}</h3>
@@ -73,14 +73,15 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         <h4><code>{{ p.trace_title }}</code><button type="button" class="run" hidden>Run</button></h4>
         <ol>
         {% for t in p.trace %}
-          <li data-code="{{ t.fail | default(t.ok | default('')) }}"{% if t.reply is defined %} data-reply="{{ t.reply | tojson | forceescape }}"{% endif %}>
+          <li data-code="{{ t.fail | default(t.ok | default('')) }}" data-status="{{ t.status | default(t.fail | default(t.ok | default(''))) }}"{% if t.test is defined %} data-test="{{ t.test }}"{% endif %}{% if t.still_replies is defined %} data-still-replies{% endif %}{% if t.reply is defined %} data-reply="{{ t.reply | readable_json }}"{% endif %}>
             <div><strong>{{ t.step }}</strong><span>{{ t.detail }}</span></div>
-            {% if t.fail is defined %}<button type="button" class="fail" aria-label="Run and refuse at: {{ t.step }}">{{ t.fail }}</button>{% endif %}
+            {% if t.fail is defined %}<button type="button" class="fail" aria-label="Test {{ t.fail }}: {{ t.test }}">Test {{ t.fail }}</button>{% endif %}
             {% if t.ok is defined %}<b class="ok">{{ t.ok }}</b>{% endif %}
           </li>
         {% endfor %}
         </ol>
-        <pre class="out">{{ p.trace[-1].ok }} {{ p.trace[-1].reply | tojson }}</pre>
+        <p class="verdict">Request succeeded</p>
+        <pre class="out">{{ p.trace[-1].ok }} {{ p.trace[-1].reply | readable_json }}</pre>
       </div>
       <div class="notes">
         {% for d in p.decisions %}

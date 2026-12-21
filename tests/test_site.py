@@ -37,3 +37,10 @@ def test_local_files_exist():
 def test_each_request_trace_ends_in_success():
     for project in load()["projects"]:
         assert "ok" in project["trace"][-1]
+
+
+def test_every_refusal_says_what_was_tested_and_has_a_reply():
+    for project in load()["projects"]:
+        for step in project["trace"]:
+            if "fail" in step:
+                assert step["test"] and step["reply"]

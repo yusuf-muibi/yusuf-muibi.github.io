@@ -24,6 +24,7 @@ def render(content):
         trim_blocks=True,
         lstrip_blocks=True,
     )
+    env.filters["readable_json"] = lambda value: json.dumps(value, ensure_ascii=False)
     files = {
         f"api/{name}.json": json.dumps(content[name], indent=2, ensure_ascii=False) + "\n"
         for name in SECTIONS
