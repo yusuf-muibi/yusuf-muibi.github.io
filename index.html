@@ -9,10 +9,19 @@
 <meta property="og:description" content="I build APIs and AI features in Python, and I run the projects that get them shipped.">
 <meta name="theme-color" content="#12242b">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<script>
+// Hide the page for the start up sequence. If the main script never arrives, show everything.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("motion", "booting");
+  setTimeout(function () { if (!window.siteReady) document.documentElement.className = ""; }, 4000);
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div id="boot" aria-hidden="true"><pre></pre><p>Tap or press any key to skip</p></div>
 <div class="frame">
 <nav aria-label="Contents">
   <a class="me" href="#top">yusuf_muibi</a>
@@ -37,105 +46,115 @@
   <p>Based in Lagos, Nigeria. By day I analyse operations across more than 500 telecom sites at IHS Towers. I am also an AI Software Engineer at Ace Embedded.</p>
   <section class="console" aria-label="Site API">
     <div class="routes">
-      <a href="api/profile.json" data-route="profile"><b>GET</b> /api/profile.json</a>
-      <a href="api/projects.json" data-route="projects"><b>GET</b> /api/projects.json</a>
-      <a href="api/delivery.json" data-route="delivery"><b>GET</b> /api/delivery.json</a>
-      <a href="api/roadmap.json" data-route="roadmap"><b>GET</b> /api/roadmap.json</a>
-      <a href="api/contact.json" data-route="contact" aria-current="true"><b>GET</b> /api/contact.json</a>
+      <a href="api/profile.json" data-route="profile">GET /api/profile.json</a>
+      <a href="api/projects.json" data-route="projects">GET /api/projects.json</a>
+      <a href="api/delivery.json" data-route="delivery">GET /api/delivery.json</a>
+      <a href="api/roadmap.json" data-route="roadmap">GET /api/roadmap.json</a>
+      <a href="api/contact.json" data-route="contact" aria-current="true">GET /api/contact.json</a>
     </div>
     <div class="reply">
-      <p id="status" role="status">Everything on this page is also a JSON file. Pick a route to request it.</p>
-      <pre tabindex="0" aria-label="Response body"><code id="body">{
+      <p id="status" role="status">Everything on this page is also a JSON file. Pick a route or type a command.</p>
+      <pre tabindex="0" aria-label="Response"><code id="body">{
   &#34;email&#34;: &#34;muibiyusuf01@gmail.com&#34;,
   &#34;github&#34;: &#34;https://github.com/yusuf-muibi&#34;,
   &#34;linkedin&#34;: &#34;https://www.linkedin.com/in/yusufmuibi&#34;
 }
 </code></pre>
+      <form id="prompt" hidden>
+        <label for="command">$</label>
+        <input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help" aria-label="Command">
+      </form>
     </div>
   </section>
 </header>
 
 <section id="projects">
   <h2>Projects</h2>
-  <p>Each entry follows one request through the system, including where it is refused.</p>
+  <p>Each entry follows one request through the system. Pick a red code to see that request refused. The runs are simulated here, and the replies are the ones the code returns.</p>
   <article id="penvia">
     <h3>PenVia API</h3>
     <p>A budgeting backend. Users set a monthly income, the API splits it into savings and spending limits, and it stops a purchase that would break a limit unless the user confirms it.</p>
     <div class="split">
-      <div class="trace">
-        <h4><code>POST /api/v1/spending</code></h4>
+      <div class="trace" data-trace="penvia">
+        <h4><code>POST /api/v1/spending</code><button type="button" class="run" hidden>Run</button></h4>
         <ol>
-          <li>
+          <li data-code="401" data-reply="{&#34;error&#34;: &#34;Authentication required.&#34;}">
             <div><strong>Check the token</strong><span>Signed JWT with a one hour default lifetime</span></div>
-<code class="fail"><i>else </i>401</code>          </li>
-          <li>
+<button type="button" class="fail" aria-label="Run and refuse at: Check the token">401</button>          </li>
+          <li data-code="404" data-reply="{&#34;error&#34;: &#34;User not found&#34;}">
             <div><strong>Load the user</strong><span>A valid token for a deleted account is refused</span></div>
-<code class="fail"><i>else </i>404</code>          </li>
-          <li>
-            <div><strong>Validate the input</strong><span>Known category, positive number, income already set</span></div>
-<code class="fail"><i>else </i>400</code>          </li>
-          <li>
-            <div><strong>Total this month</strong><span>Summed in SQL, not in Python</span></div>
+<button type="button" class="fail" aria-label="Run and refuse at: Load the user">404</button>          </li>
+          <li data-code="400" data-reply="{&#34;error&#34;: &#34;Spending must be a positive number with at most two decimal places&#34;}">
+            <div><strong>Validate the input</strong><span>Known category, positive amount, income already set</span></div>
+<button type="button" class="fail" aria-label="Run and refuse at: Validate the input">400</button>          </li>
+          <li data-code="">
+            <div><strong>Total this month</strong><span>Summed in SQL, never kept as a running total</span></div>
           </li>
-          <li>
+          <li data-code="400" data-reply="{&#34;budget_limit&#34;: 24000.0, &#34;message&#34;: &#34;Warning: this would exceed your budget limit. Send confirm=true to proceed.&#34;, &#34;spent_so_far&#34;: 20000.0}">
             <div><strong>Compare with the limit</strong><span>Over the limit needs confirm set to true</span></div>
-<code class="fail"><i>else </i>400</code>          </li>
-          <li>
+<button type="button" class="fail" aria-label="Run and refuse at: Compare with the limit">400</button>          </li>
+          <li data-code="200" data-reply="{&#34;message&#34;: &#34;Spending tracked for wants.&#34;}">
             <div><strong>Save the spending</strong><span>Committed, then acknowledged</span></div>
-<code class="ok">200</code>          </li>
+<b class="ok">200</b>          </li>
         </ol>
+        <pre class="out">200 {"message": "Spending tracked for wants."}</pre>
       </div>
       <div class="notes">
         <h4>Derive totals from spending records</h4>
         <p>A stored running total can drift from the records behind it. A sum cannot.</p>
-        <h4>Warn first, then accept a confirmation</h4>
-        <p>People do overspend on purpose. The API should make that explicit, not impossible.</p>
+        <h4>One income record per user per month</h4>
+        <p>A retry or a correction replaces the month. It can never add the savings twice.</p>
+        <h4>Money is decimal from request to database</h4>
+        <p>The parts of a split always add up to the income, to the last kobo.</p>
         <h4>What I would change next</h4>
-        <p>Store money as decimals instead of floats, and make a repeated income request in the same month safe.</p>
+        <p>Return amounts as strings, so clients do not turn exact values back into floats.</p>
       </div>
     </div>
     <dl class="facts">
       <div><dt>Built with</dt><dd>Flask, PostgreSQL, SQLAlchemy, Alembic, JWT, Docker</dd></div>
-      <div><dt>Tests</dt><dd>21 passing</dd></div>
+      <div><dt>Tests</dt><dd>30 passing</dd></div>
       <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/penvia-backend">yusuf-muibi/penvia-backend</a></dd></div>
     </dl>
   </article>
   <article id="nurse_etr">
     <h3>Nurse ETR Agent</h3>
-    <p>Turns a nurse&#39;s plain message into structured patient records: registrations, vitals, diagnoses, prescriptions and appointments.</p>
+    <p>Turns a nurse&#39;s plain message into structured patient records, works out the time between doses and sends reminders to a chat webhook.</p>
     <div class="split">
-      <div class="trace">
-        <h4><code>POST /agent/message</code></h4>
+      <div class="trace" data-trace="nurse_etr">
+        <h4><code>POST /agent/message</code><button type="button" class="run" hidden>Run</button></h4>
         <ol>
-          <li>
+          <li data-code="401" data-reply="{&#34;detail&#34;: &#34;Invalid or missing webhook secret&#34;}">
             <div><strong>Check the shared secret</strong><span>Constant time comparison, enforced once a secret is configured</span></div>
-<code class="fail"><i>else </i>401</code>          </li>
-          <li>
+<button type="button" class="fail" aria-label="Run and refuse at: Check the shared secret">401</button>          </li>
+          <li data-code="">
             <div><strong>Log the request</strong><span>Sender and length only, never the patient text</span></div>
           </li>
-          <li>
+          <li data-code="unknown" data-reply="{&#34;intent&#34;: &#34;unknown&#34;, &#34;success&#34;: false}">
             <div><strong>Ask the model for JSON</strong><span>One intent from a fixed list, plus its fields</span></div>
-<code class="fail"><i>else </i>unknown</code>          </li>
-          <li>
+<button type="button" class="fail" aria-label="Run and refuse at: Ask the model for JSON">unknown</button>          </li>
+          <li data-code="">
             <div><strong>Run the matching service</strong><span>Ordinary Python writes the record. The model never touches the database</span></div>
           </li>
-          <li>
+          <li data-code="200" data-reply="{&#34;intent&#34;: &#34;prescribe_medication&#34;, &#34;success&#34;: true}">
             <div><strong>Reply to the nurse</strong><span>Fixed templates, not generated text</span></div>
-<code class="ok">200</code>          </li>
+<b class="ok">200</b>          </li>
         </ol>
+        <pre class="out">200 {"intent": "prescribe_medication", "success": true}</pre>
       </div>
       <div class="notes">
         <h4>Use the model to read, not to act</h4>
         <p>It only picks an intent and fills fields. Code decides what is saved.</p>
-        <h4>Mock the model in tests</h4>
-        <p>The suite runs without a key or a network and gives the same answer every time.</p>
+        <h4>Never guess a dose interval</h4>
+        <p>If a frequency is unclear, no reminder is set and the nurse is told.</p>
+        <h4>Sent means accepted</h4>
+        <p>A reminder is marked as sent only when the webhook accepts it. A failed one is tried again.</p>
         <h4>What I would change next</h4>
-        <p>Deliver reminders to the chat channel. Today they are scheduled and logged, not sent.</p>
+        <p>Move from SQLite to PostgreSQL and confirm the reminder format against a live chat channel.</p>
       </div>
     </div>
     <dl class="facts">
       <div><dt>Built with</dt><dd>FastAPI, Gemini API, APScheduler, SQLAlchemy, SQLite</dd></div>
-      <div><dt>Tests</dt><dd>14 passing</dd></div>
+      <div><dt>Tests</dt><dd>56 passing</dd></div>
       <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/nurse-etr-agent">yusuf-muibi/nurse-etr-agent</a></dd></div>
     </dl>
   </article>
@@ -143,22 +162,23 @@
     <h3>Country Currency API</h3>
     <p>Combines two public data sources, countries and exchange rates, into one API with filters, sorting and a generated summary image.</p>
     <div class="split">
-      <div class="trace">
-        <h4><code>POST /countries/refresh</code></h4>
+      <div class="trace" data-trace="country_currency">
+        <h4><code>POST /countries/refresh</code><button type="button" class="run" hidden>Run</button></h4>
         <ol>
-          <li>
+          <li data-code="503" data-reply="{&#34;error&#34;: &#34;External data source unavailable&#34;}">
             <div><strong>Fetch both sources</strong><span>30 second timeout on each</span></div>
-<code class="fail"><i>else </i>503</code>          </li>
-          <li>
+<button type="button" class="fail" aria-label="Run and refuse at: Fetch both sources">503</button>          </li>
+          <li data-code="">
             <div><strong>Join rate to country</strong><span>Countries with no currency or no known rate are handled separately</span></div>
           </li>
-          <li>
+          <li data-code="">
             <div><strong>Update or insert</strong><span>A second refresh updates rows and creates no duplicates</span></div>
           </li>
-          <li>
+          <li data-code="200" data-reply="{&#34;message&#34;: &#34;Countries data refreshed successfully&#34;}">
             <div><strong>Draw the summary</strong><span>The image is cached and served from its own route</span></div>
-<code class="ok">200</code>          </li>
+<b class="ok">200</b>          </li>
         </ol>
+        <pre class="out">200 {"message": "Countries data refreshed successfully"}</pre>
       </div>
       <div class="notes">
         <h4>Fail before writing</h4>
@@ -198,14 +218,14 @@
 
 <section id="roadmap">
   <h2>Roadmap</h2>
-  <p>What I am building next. The status changes when the code does.</p>
+  <p>What I am building next. Push dates come live from GitHub.</p>
   <table>
     <thead><tr><th scope="col">Service</th><th scope="col">Purpose</th><th scope="col">Status</th></tr></thead>
     <tbody>
-      <tr><td><a href="https://github.com/yusuf-muibi/rolematch">rolematch</a></td><td>Finds jobs that fit a CV, explains the match and prepares applications for approval</td><td>planned</td></tr>
-      <tr><td><a href="https://github.com/yusuf-muibi/ledgercore">ledgercore</a></td><td>Double entry payments ledger with safe retries, reconciliation and an audit trail</td><td>planned</td></tr>
-      <tr><td><a href="https://github.com/yusuf-muibi/modelgate">modelgate</a></td><td>One gateway for several AI models, with fallback, caching and cost tracking</td><td>planned</td></tr>
-      <tr><td><a href="https://github.com/yusuf-muibi/deliverycast">deliverycast</a></td><td>Forecasts project finish dates by simulation and flags delivery risk</td><td>planned</td></tr>
+      <tr><td><a href="https://github.com/yusuf-muibi/rolematch">rolematch</a></td><td>Finds jobs that fit a CV, explains the match and prepares applications for approval</td><td data-repo="yusuf-muibi/rolematch">planned</td></tr>
+      <tr><td><a href="https://github.com/yusuf-muibi/ledgercore">ledgercore</a></td><td>Double entry payments ledger with safe retries, reconciliation and an audit trail</td><td data-repo="yusuf-muibi/ledgercore">planned</td></tr>
+      <tr><td><a href="https://github.com/yusuf-muibi/modelgate">modelgate</a></td><td>One gateway for several AI models, with fallback, caching and cost tracking</td><td data-repo="yusuf-muibi/modelgate">planned</td></tr>
+      <tr><td><a href="https://github.com/yusuf-muibi/deliverycast">deliverycast</a></td><td>Forecasts project finish dates by simulation and flags delivery risk</td><td data-repo="yusuf-muibi/deliverycast">planned</td></tr>
     </tbody>
   </table>
 </section>
@@ -230,6 +250,7 @@
 </section>
 </main>
 </div>
+<div id="bar" aria-hidden="true" hidden><span id="job">idle</span><span id="where">top</span><span id="up">up 00:00</span></div>
 <script src="assets/site.js" defer></script>
 </body>
 </html>

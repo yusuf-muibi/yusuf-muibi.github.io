@@ -9,10 +9,19 @@
 <meta property="og:description" content="{{ profile.summary }}">
 <meta name="theme-color" content="#12242b">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<script>
+// Hide the page for the start up sequence. If the main script never arrives, show everything.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("motion", "booting");
+  setTimeout(function () { if (!window.siteReady) document.documentElement.className = ""; }, 4000);
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div id="boot" aria-hidden="true"><pre></pre><p>Tap or press any key to skip</p></div>
 <div class="frame">
 <nav aria-label="Contents">
   <a class="me" href="#top">yusuf_muibi</a>
@@ -38,35 +47,40 @@
   <section class="console" aria-label="Site API">
     <div class="routes">
     {% for s in sections %}
-      <a href="api/{{ s }}.json" data-route="{{ s }}"{% if s == 'contact' %} aria-current="true"{% endif %}><b>GET</b> /api/{{ s }}.json</a>
+      <a href="api/{{ s }}.json" data-route="{{ s }}"{% if s == 'contact' %} aria-current="true"{% endif %}>GET /api/{{ s }}.json</a>
     {% endfor %}
     </div>
     <div class="reply">
-      <p id="status" role="status">Everything on this page is also a JSON file. Pick a route to request it.</p>
-      <pre tabindex="0" aria-label="Response body"><code id="body">{{ sample }}</code></pre>
+      <p id="status" role="status">Everything on this page is also a JSON file. Pick a route or type a command.</p>
+      <pre tabindex="0" aria-label="Response"><code id="body">{{ sample }}</code></pre>
+      <form id="prompt" hidden>
+        <label for="command">$</label>
+        <input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help" aria-label="Command">
+      </form>
     </div>
   </section>
 </header>
 
 <section id="projects">
   <h2>Projects</h2>
-  <p>Each entry follows one request through the system, including where it is refused.</p>
+  <p>Each entry follows one request through the system. Pick a red code to see that request refused. The runs are simulated here, and the replies are the ones the code returns.</p>
   {% for p in projects %}
   <article id="{{ p.id }}">
     <h3>{{ p.name }}</h3>
     <p>{{ p.purpose }}</p>
     <div class="split">
-      <div class="trace">
-        <h4><code>{{ p.trace_title }}</code></h4>
+      <div class="trace" data-trace="{{ p.id }}">
+        <h4><code>{{ p.trace_title }}</code><button type="button" class="run" hidden>Run</button></h4>
         <ol>
         {% for t in p.trace %}
-          <li>
+          <li data-code="{{ t.fail | default(t.ok | default('')) }}"{% if t.reply is defined %} data-reply="{{ t.reply | tojson | forceescape }}"{% endif %}>
             <div><strong>{{ t.step }}</strong><span>{{ t.detail }}</span></div>
-            {% if t.fail is defined %}<code class="fail"><i>else </i>{{ t.fail }}</code>{% endif %}
-            {% if t.ok is defined %}<code class="ok">{{ t.ok }}</code>{% endif %}
+            {% if t.fail is defined %}<button type="button" class="fail" aria-label="Run and refuse at: {{ t.step }}">{{ t.fail }}</button>{% endif %}
+            {% if t.ok is defined %}<b class="ok">{{ t.ok }}</b>{% endif %}
           </li>
         {% endfor %}
         </ol>
+        <pre class="out">{{ p.trace[-1].ok }} {{ p.trace[-1].reply | tojson }}</pre>
       </div>
       <div class="notes">
         {% for d in p.decisions %}
@@ -103,12 +117,12 @@
 
 <section id="roadmap">
   <h2>Roadmap</h2>
-  <p>What I am building next. The status changes when the code does.</p>
+  <p>What I am building next. Push dates come live from GitHub.</p>
   <table>
     <thead><tr><th scope="col">Service</th><th scope="col">Purpose</th><th scope="col">Status</th></tr></thead>
     <tbody>
     {% for r in roadmap %}
-      <tr><td><a href="{{ r.repo }}">{{ r.id }}</a></td><td>{{ r.purpose }}</td><td>{{ r.status }}</td></tr>
+      <tr><td><a href="{{ r.repo }}">{{ r.id }}</a></td><td>{{ r.purpose }}</td><td data-repo="{{ r.repo | replace("https://github.com/", "") }}">{{ r.status }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -132,6 +146,7 @@
 </section>
 </main>
 </div>
+<div id="bar" aria-hidden="true" hidden><span id="job">idle</span><span id="where">top</span><span id="up">up 00:00</span></div>
 <script src="assets/site.js" defer></script>
 </body>
 </html>
