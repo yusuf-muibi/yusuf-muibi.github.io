@@ -21,7 +21,8 @@
         "fail": "401",
         "reply": {
           "error": "Authentication required."
-        }
+        },
+        "test": "a request without a login"
       },
       {
         "step": "Load the user",
@@ -29,7 +30,8 @@
         "fail": "404",
         "reply": {
           "error": "User not found"
-        }
+        },
+        "test": "a login for a deleted account"
       },
       {
         "step": "Validate the input",
@@ -37,7 +39,8 @@
         "fail": "400",
         "reply": {
           "error": "Spending must be a positive number with at most two decimal places"
-        }
+        },
+        "test": "an amount with three decimal places"
       },
       {
         "step": "Total this month",
@@ -48,10 +51,11 @@
         "detail": "Over the limit needs confirm set to true",
         "fail": "400",
         "reply": {
-          "message": "Warning: this would exceed your budget limit. Send confirm=true to proceed.",
           "budget_limit": 24000.0,
+          "message": "Warning: this would exceed your budget limit. Send confirm=true to proceed.",
           "spent_so_far": 20000.0
-        }
+        },
+        "test": "spending past the limit without confirming"
       },
       {
         "step": "Save the spending",
@@ -99,7 +103,8 @@
         "fail": "401",
         "reply": {
           "detail": "Invalid or missing webhook secret"
-        }
+        },
+        "test": "a message without the shared secret"
       },
       {
         "step": "Log the request",
@@ -110,9 +115,13 @@
         "detail": "One intent from a fixed list, plus its fields",
         "fail": "unknown",
         "reply": {
+          "response": "❌ Sorry, I couldn't complete that action. Please check the patient ID and try again.",
           "intent": "unknown",
           "success": false
-        }
+        },
+        "test": "a message the model cannot understand",
+        "status": "200",
+        "still_replies": true
       },
       {
         "step": "Run the matching service",
@@ -165,7 +174,8 @@
         "fail": "503",
         "reply": {
           "error": "External data source unavailable"
-        }
+        },
+        "test": "a data source that is down"
       },
       {
         "step": "Join rate to country",

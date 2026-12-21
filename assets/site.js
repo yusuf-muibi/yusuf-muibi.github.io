@@ -113,9 +113,11 @@ async function run(trace, stop = null) {
   const current = () => runs.get(trace) === id;
   const steps = $$("li", trace);
   const out = $(".out", trace);
+  const verdict = $(".verdict", trace);
   steps.forEach((s) => (s.className = "wait"));
   out.className = "out busy";
-  out.textContent = "running";
+  out.textContent = "";
+  verdict.textContent = stop ? `Testing ${stop.dataset.test}` : "Running a valid request";
   const wait = (ms) => new Promise((done) => setTimeout(done, motion ? ms : 0));
   await wait(250);
   for (const step of steps) {
@@ -129,8 +131,11 @@ async function run(trace, stop = null) {
     const last = step === steps[steps.length - 1];
     step.className = step === stop ? "refused" : "done";
     if (step === stop || last) {
+      // Some refusals still end in a normal reply: only the steps in between are skipped.
+      if (step === stop && "stillReplies" in step.dataset) steps[steps.length - 1].className = "done";
       out.className = step === stop ? "out bad" : "out";
-      out.textContent = `${step.dataset.code} ${step.dataset.reply}`;
+      out.textContent = `${step.dataset.status} ${step.dataset.reply}`;
+      verdict.textContent = step === stop ? `Refused on purpose. You tested ${step.dataset.test}.` : "Request succeeded";
       return;
     }
   }
@@ -184,7 +189,7 @@ async function get(name) {
 
 const HELP = `get <file>            ${ROUTES.join(", ")}
 run <project>         send a request through a project
-run <project> <code>  see it refused, for example: run penvia 401
+run <project> <code>  test a bad request, for example: run penvia 401
 open <section>        jump to a section
 clear                 empty this screen`;
 
@@ -247,7 +252,7 @@ function wire() {
   $$("[data-trace]").forEach((trace) => {
     const button = $(".run", trace);
     button.hidden = false;
-    const ask = (stop) => { $(".out", trace).setAttribute("role", "status"); run(trace, stop); };
+    const ask = (stop) => { $(".verdict", trace).setAttribute("role", "status"); run(trace, stop); };
     button.addEventListener("click", () => ask(null));
     $$("button.fail", trace).forEach((b) => b.addEventListener("click", () => ask(b.closest("li"))));
   });

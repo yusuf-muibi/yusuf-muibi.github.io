@@ -70,7 +70,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
 <section id="projects">
   <h2>Projects</h2>
-  <p>Each entry follows one request through the system. Pick a red code to see that request refused. The runs are simulated here, and the replies are the ones the code returns.</p>
+  <p>Each entry follows one request through the system. The Test buttons send a bad request on purpose, to show how it is refused. These are simulations in your browser, with the replies the real code returns.</p>
   <article id="penvia">
     <h3>PenVia API</h3>
     <p>A budgeting backend. Users set a monthly income, the API splits it into savings and spending limits, and it stops a purchase that would break a limit unless the user confirms it.</p>
@@ -78,26 +78,27 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       <div class="trace" data-trace="penvia">
         <h4><code>POST /api/v1/spending</code><button type="button" class="run" hidden>Run</button></h4>
         <ol>
-          <li data-code="401" data-reply="{&#34;error&#34;: &#34;Authentication required.&#34;}">
+          <li data-code="401" data-status="401" data-test="a request without a login" data-reply="{&#34;error&#34;: &#34;Authentication required.&#34;}">
             <div><strong>Check the token</strong><span>Signed JWT with a one hour default lifetime</span></div>
-<button type="button" class="fail" aria-label="Run and refuse at: Check the token">401</button>          </li>
-          <li data-code="404" data-reply="{&#34;error&#34;: &#34;User not found&#34;}">
+<button type="button" class="fail" aria-label="Test 401: a request without a login">Test 401</button>          </li>
+          <li data-code="404" data-status="404" data-test="a login for a deleted account" data-reply="{&#34;error&#34;: &#34;User not found&#34;}">
             <div><strong>Load the user</strong><span>A valid token for a deleted account is refused</span></div>
-<button type="button" class="fail" aria-label="Run and refuse at: Load the user">404</button>          </li>
-          <li data-code="400" data-reply="{&#34;error&#34;: &#34;Spending must be a positive number with at most two decimal places&#34;}">
+<button type="button" class="fail" aria-label="Test 404: a login for a deleted account">Test 404</button>          </li>
+          <li data-code="400" data-status="400" data-test="an amount with three decimal places" data-reply="{&#34;error&#34;: &#34;Spending must be a positive number with at most two decimal places&#34;}">
             <div><strong>Validate the input</strong><span>Known category, positive amount, income already set</span></div>
-<button type="button" class="fail" aria-label="Run and refuse at: Validate the input">400</button>          </li>
-          <li data-code="">
+<button type="button" class="fail" aria-label="Test 400: an amount with three decimal places">Test 400</button>          </li>
+          <li data-code="" data-status="">
             <div><strong>Total this month</strong><span>Summed in SQL, never kept as a running total</span></div>
           </li>
-          <li data-code="400" data-reply="{&#34;budget_limit&#34;: 24000.0, &#34;message&#34;: &#34;Warning: this would exceed your budget limit. Send confirm=true to proceed.&#34;, &#34;spent_so_far&#34;: 20000.0}">
+          <li data-code="400" data-status="400" data-test="spending past the limit without confirming" data-reply="{&#34;budget_limit&#34;: 24000.0, &#34;message&#34;: &#34;Warning: this would exceed your budget limit. Send confirm=true to proceed.&#34;, &#34;spent_so_far&#34;: 20000.0}">
             <div><strong>Compare with the limit</strong><span>Over the limit needs confirm set to true</span></div>
-<button type="button" class="fail" aria-label="Run and refuse at: Compare with the limit">400</button>          </li>
-          <li data-code="200" data-reply="{&#34;message&#34;: &#34;Spending tracked for wants.&#34;}">
+<button type="button" class="fail" aria-label="Test 400: spending past the limit without confirming">Test 400</button>          </li>
+          <li data-code="200" data-status="200" data-reply="{&#34;message&#34;: &#34;Spending tracked for wants.&#34;}">
             <div><strong>Save the spending</strong><span>Committed, then acknowledged</span></div>
 <b class="ok">200</b>          </li>
         </ol>
-        <pre class="out">200 {"message": "Spending tracked for wants."}</pre>
+        <p class="verdict">Request succeeded</p>
+        <pre class="out">200 {&#34;message&#34;: &#34;Spending tracked for wants.&#34;}</pre>
       </div>
       <div class="notes">
         <h4>Derive totals from spending records</h4>
@@ -123,23 +124,24 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       <div class="trace" data-trace="nurse_etr">
         <h4><code>POST /agent/message</code><button type="button" class="run" hidden>Run</button></h4>
         <ol>
-          <li data-code="401" data-reply="{&#34;detail&#34;: &#34;Invalid or missing webhook secret&#34;}">
+          <li data-code="401" data-status="401" data-test="a message without the shared secret" data-reply="{&#34;detail&#34;: &#34;Invalid or missing webhook secret&#34;}">
             <div><strong>Check the shared secret</strong><span>Constant time comparison, enforced once a secret is configured</span></div>
-<button type="button" class="fail" aria-label="Run and refuse at: Check the shared secret">401</button>          </li>
-          <li data-code="">
+<button type="button" class="fail" aria-label="Test 401: a message without the shared secret">Test 401</button>          </li>
+          <li data-code="" data-status="">
             <div><strong>Log the request</strong><span>Sender and length only, never the patient text</span></div>
           </li>
-          <li data-code="unknown" data-reply="{&#34;intent&#34;: &#34;unknown&#34;, &#34;success&#34;: false}">
+          <li data-code="unknown" data-status="200" data-test="a message the model cannot understand" data-still-replies data-reply="{&#34;response&#34;: &#34;❌ Sorry, I couldn&#39;t complete that action. Please check the patient ID and try again.&#34;, &#34;intent&#34;: &#34;unknown&#34;, &#34;success&#34;: false}">
             <div><strong>Ask the model for JSON</strong><span>One intent from a fixed list, plus its fields</span></div>
-<button type="button" class="fail" aria-label="Run and refuse at: Ask the model for JSON">unknown</button>          </li>
-          <li data-code="">
+<button type="button" class="fail" aria-label="Test unknown: a message the model cannot understand">Test unknown</button>          </li>
+          <li data-code="" data-status="">
             <div><strong>Run the matching service</strong><span>Ordinary Python writes the record. The model never touches the database</span></div>
           </li>
-          <li data-code="200" data-reply="{&#34;intent&#34;: &#34;prescribe_medication&#34;, &#34;success&#34;: true}">
+          <li data-code="200" data-status="200" data-reply="{&#34;intent&#34;: &#34;prescribe_medication&#34;, &#34;success&#34;: true}">
             <div><strong>Reply to the nurse</strong><span>Fixed templates, not generated text</span></div>
 <b class="ok">200</b>          </li>
         </ol>
-        <pre class="out">200 {"intent": "prescribe_medication", "success": true}</pre>
+        <p class="verdict">Request succeeded</p>
+        <pre class="out">200 {&#34;intent&#34;: &#34;prescribe_medication&#34;, &#34;success&#34;: true}</pre>
       </div>
       <div class="notes">
         <h4>Use the model to read, not to act</h4>
@@ -165,20 +167,21 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       <div class="trace" data-trace="country_currency">
         <h4><code>POST /countries/refresh</code><button type="button" class="run" hidden>Run</button></h4>
         <ol>
-          <li data-code="503" data-reply="{&#34;error&#34;: &#34;External data source unavailable&#34;}">
+          <li data-code="503" data-status="503" data-test="a data source that is down" data-reply="{&#34;error&#34;: &#34;External data source unavailable&#34;}">
             <div><strong>Fetch both sources</strong><span>30 second timeout on each</span></div>
-<button type="button" class="fail" aria-label="Run and refuse at: Fetch both sources">503</button>          </li>
-          <li data-code="">
+<button type="button" class="fail" aria-label="Test 503: a data source that is down">Test 503</button>          </li>
+          <li data-code="" data-status="">
             <div><strong>Join rate to country</strong><span>Countries with no currency or no known rate are handled separately</span></div>
           </li>
-          <li data-code="">
+          <li data-code="" data-status="">
             <div><strong>Update or insert</strong><span>A second refresh updates rows and creates no duplicates</span></div>
           </li>
-          <li data-code="200" data-reply="{&#34;message&#34;: &#34;Countries data refreshed successfully&#34;}">
+          <li data-code="200" data-status="200" data-reply="{&#34;message&#34;: &#34;Countries data refreshed successfully&#34;}">
             <div><strong>Draw the summary</strong><span>The image is cached and served from its own route</span></div>
 <b class="ok">200</b>          </li>
         </ol>
-        <pre class="out">200 {"message": "Countries data refreshed successfully"}</pre>
+        <p class="verdict">Request succeeded</p>
+        <pre class="out">200 {&#34;message&#34;: &#34;Countries data refreshed successfully&#34;}</pre>
       </div>
       <div class="notes">
         <h4>Fail before writing</h4>
