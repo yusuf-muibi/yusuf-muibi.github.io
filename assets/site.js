@@ -9,7 +9,10 @@ const FRAMES = "|/-\\";
 const ROUTES = $$("[data-route]").map((a) => a.dataset.route);
 
 let skipping = !motion;
-const pause = (ms) => (skipping ? Promise.resolve() : new Promise((done) => setTimeout(done, ms)));
+let waiting = 0; // parts on screen that have not finished printing
+// When the reader scrolls ahead of the typing, stop typing and show the text.
+const hurry = () => skipping || waiting > 2;
+const pause = (ms) => (hurry() ? Promise.resolve() : new Promise((done) => setTimeout(done, ms)));
 const bar = { job: $("#job"), where: $("#where"), up: $("#up") };
 
 async function getFile(name) {
@@ -22,7 +25,7 @@ async function getFile(name) {
 
 async function type(element, speed = 28) {
   const text = element.textContent;
-  if (skipping) return element.classList.remove("unprinted");
+  if (hurry()) return element.classList.remove("unprinted");
   // Keep the full text in place, so the layout never jumps and screen readers get all of it.
   const shown = document.createElement("span");
   const rest = document.createElement("span");
@@ -31,7 +34,7 @@ async function type(element, speed = 28) {
   rest.textContent = text;
   element.replaceChildren(shown, rest);
   element.classList.remove("unprinted");
-  for (let i = 1; i <= text.length && !skipping; i++) {
+  for (let i = 1; i <= text.length && !hurry(); i++) {
     shown.textContent = text.slice(0, i);
     rest.textContent = text.slice(i);
     await pause(speed);
@@ -297,7 +300,7 @@ async function start() {
         const part = parts.find((p) => p.group === entry.target);
         // Parts already scrolled past are shown at once, so nobody waits for them.
         if (entry.boundingClientRect.bottom < 0) part.blocks.forEach((b) => b.classList.remove("unprinted"));
-        else queue = queue.then(() => print(part));
+        else { waiting++; queue = queue.then(() => print(part)).finally(() => waiting--); }
       }
     }, { rootMargin: "100000px 0px -12% 0px" });
     parts.forEach((p) => seen.observe(p.group));
