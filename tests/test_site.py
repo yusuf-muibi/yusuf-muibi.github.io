@@ -1,0 +1,39 @@
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT))
+from build import SECTIONS, load, render  # noqa: E402
+
+FILES = render(load())
+
+
+@pytest.mark.parametrize("path", FILES)
+def test_committed_output_matches_the_source(path):
+    assert (ROOT / path).read_text(encoding="utf-8") == FILES[path], "run python build.py"
+
+
+def test_every_section_is_served_as_json():
+    for name in SECTIONS:
+        assert json.loads(FILES[f"api/{name}.json"]) == load()[name]
+
+
+def test_internal_links_point_at_something():
+    page = FILES["index.html"]
+    ids = set(re.findall(r'id="([^"]+)"', page))
+    for target in re.findall(r'href="#([^"]+)"', page):
+        assert target in ids
+
+
+def test_local_files_exist():
+    for path in re.findall(r'(?:href|src)="((?:assets|api)/[^"]+)"', FILES["index.html"]):
+        assert (ROOT / path).exists(), path
+
+
+def test_each_request_trace_ends_in_success():
+    for project in load()["projects"]:
+        assert "ok" in project["trace"][-1]

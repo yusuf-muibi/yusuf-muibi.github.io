@@ -1,0 +1,26 @@
+[
+  {
+    "id": "rolematch",
+    "purpose": "Finds jobs that fit a CV, explains the match and prepares applications for approval",
+    "status": "planned",
+    "repo": "https://github.com/yusuf-muibi/rolematch"
+  },
+  {
+    "id": "ledgercore",
+    "purpose": "Double entry payments ledger with safe retries, reconciliation and an audit trail",
+    "status": "planned",
+    "repo": "https://github.com/yusuf-muibi/ledgercore"
+  },
+  {
+    "id": "modelgate",
+    "purpose": "One gateway for several AI models, with fallback, caching and cost tracking",
+    "status": "planned",
+    "repo": "https://github.com/yusuf-muibi/modelgate"
+  },
+  {
+    "id": "deliverycast",
+    "purpose": "Forecasts project finish dates by simulation and flags delivery risk",
+    "status": "planned",
+    "repo": "https://github.com/yusuf-muibi/deliverycast"
+  }
+]
