@@ -227,7 +227,7 @@ async function showWork(d) {
 async function about() {
   await say(c("strong", "Yusuf Muibi"), ". Backend and AI engineer, data scientist and project manager. Lagos.");
   await gap();
-  await row(c("dim", "by day"), "Energy Management Operations Analyst at IHS Towers. I keep the numbers honest for more than 500 telecom sites.");
+  await row(c("dim", "by day"), "Analyst, Energy Management, at IHS Towers. I keep the numbers honest for more than 500 telecom sites.");
   await row(c("dim", "also by day"), "AI Software Engineer at Ace Embedded. I helped build CurateLearn.");
   await row(c("dim", "by night"), "An Executive Masters in Data Science Management. Sleep is in the backlog.");
   await row(c("dim", "before that"), "IT at HydroDive Group and technical support at Tek Experts. I know what an outage feels like from the inside.");
