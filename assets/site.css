@@ -115,3 +115,4 @@ td:first-child,td:last-child{font-family:var(--type);font-size:1rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{:root{--ground:#fff;--panel:#fff;--text:#000;--quiet:#444;--accent:#000;--ok:#000;--fail:#000;--rule:#bbb}.console,nav,#bar,button.run{display:none!important}.unprinted{opacity:1!important}.frame{display:block}}
+.job+.job{margin-top:.75rem}

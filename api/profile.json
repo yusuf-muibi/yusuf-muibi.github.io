@@ -7,6 +7,20 @@
     "Energy Management Operations Analyst, IHS Towers",
     "AI Software Engineer, Ace Embedded"
   ],
+  "earlier": [
+    {
+      "role": "Information Technology Administrator",
+      "where": "HydroDive Group",
+      "period": "June 2023 to May 2024",
+      "work": "Kept business systems and the network available and secure. Part of the team that restored critical services after a major outage."
+    },
+    {
+      "role": "Technical Support Engineer",
+      "where": "Tek Experts, now Teknowledge",
+      "period": "July 2022 to June 2023",
+      "work": "Diagnosed and resolved issues for enterprise Microsoft customers, and traced recurring incidents to their root cause."
+    }
+  ],
   "stack": {
     "languages": [
       "Python",
