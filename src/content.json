@@ -8,6 +8,20 @@
       "Energy Management Operations Analyst, IHS Towers",
       "AI Software Engineer, Ace Embedded"
     ],
+    "earlier": [
+      {
+        "role": "Information Technology Administrator",
+        "where": "HydroDive Group",
+        "period": "June 2023 to May 2024",
+        "work": "Kept business systems and the network available and secure. Part of the team that restored critical services after a major outage."
+      },
+      {
+        "role": "Technical Support Engineer",
+        "where": "Tek Experts, now Teknowledge",
+        "period": "July 2022 to June 2023",
+        "work": "Diagnosed and resolved issues for enterprise Microsoft customers, and traced recurring incidents to their root cause."
+      }
+    ],
     "stack": {
       "languages": [
         "Python",
@@ -294,9 +308,9 @@
       "id": "orca",
       "name": "Project ORCA",
       "where": "IHS Towers",
-      "problem": "Diesel delivered to telecom sites often ran out before the end of the supply cycle, and nobody could show where the gap started.",
-      "work": "I picked a team and we built a dashboard connected to the refuelling tracker. It shows variances by field team and by supply company.",
-      "result": "Management can raise a variance with evidence, and can move regions between companies to locate the cause.",
+      "problem": "Management needed one clear view of fuel supply performance across many sites.",
+      "work": "I started the project, picked a team, and we built a Power BI dashboard connected to operational records.",
+      "result": "Management can review performance across sites and base decisions on evidence.",
       "note": "Internal system, so there is no public code."
     },
     {

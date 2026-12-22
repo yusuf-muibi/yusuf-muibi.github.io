@@ -230,14 +230,16 @@ async function about() {
   await row(c("dim", "by day"), "Energy Management Operations Analyst at IHS Towers. I keep the numbers honest for more than 500 telecom sites.");
   await row(c("dim", "also by day"), "AI Software Engineer at Ace Embedded. I helped build CurateLearn.");
   await row(c("dim", "by night"), "An Executive Masters in Data Science Management. Sleep is in the backlog.");
+  await row(c("dim", "before that"), "IT at HydroDive Group and technical support at Tek Experts. I know what an outage feels like from the inside.");
   await row(c("dim", "known for"), "Finding out why the number is wrong, getting the right people in a room, and making sure it cannot go wrong that way again.");
   await gap();
-  await say("Keep reading: ", pick("projects"), "  ", pick("work"), "  ", pick("stack"), "  ", pick("education"));
+  await say("Keep reading: ", pick("projects"), "  ", pick("work"), "  ", pick("experience"), "  ", pick("stack"), "  ", pick("education"));
 }
 const FILES = {
   "about.txt": about,
   "contact.txt": () => run("contact"),
   "education.txt": () => run("education"),
+  "experience.txt": () => run("experience"),
   "experiments.txt": () => run("experiments"),
   "roadmap.txt": () => run("roadmap"),
   "stack.txt": () => run("stack"),
@@ -285,7 +287,7 @@ const commands = {
     await group("Games, sort of", GAMES);
     await group("The serious part", [
       ["whoami", "Who I am"], ["projects", "What I built. Then: open penvia"], ["work", "Projects I helped run"],
-      ["experiments", "Neural networks against simple maths"], ["stack", "Tools I use"], ["education", "Where I learned"],
+      ["experiments", "Neural networks against simple maths"], ["stack", "Tools I use"], ["experience", "Where I have worked"], ["education", "Where I learned"],
       ["roadmap", "What I am building next"], ["git log", "My latest commits, live from GitHub"],
       ["contact", "Ways to reach me"], ["hire", "Opens a ticket"],
     ]);
@@ -318,6 +320,10 @@ const commands = {
   },
   stack: async () => {
     for (const [area, tools] of Object.entries(data.profile.stack)) await row(c("dim", area === "ai" ? "AI" : area.replace("_", " ")), tools.join(", "), "11rem");
+  },
+  experience: async () => {
+    for (const job of data.profile.now) await row(c("dim", "now"), job);
+    for (const job of data.profile.earlier) { await gap(); await say(c("strong", `${job.role}, ${job.where}`)); await quiet(job.period); await say(job.work); }
   },
   education: async () => { for (const e of data.profile.education) await say(e); },
   roadmap: async () => { for (const r of data.roadmap) await row(link(r.id, r.repo), `${r.purpose}. ${r.status[0].toUpperCase()}${r.status.slice(1)}.`, "9rem"); },
