@@ -33,7 +33,9 @@ def test_internal_links_point_at_something(name):
 @pytest.mark.parametrize("name", ["index.html", "portfolio.html"])
 def test_local_files_exist(name):
     for path in re.findall(r'(?:href|src)="((?:assets/|api/|portfolio)[^"]+)"', FILES[name]):
-        assert (ROOT / path).exists(), path
+        file, _, place = path.partition("#")
+        assert (ROOT / file).exists(), path
+        assert not place or f'id="{place}"' in FILES[file], path
 
 
 def test_each_request_trace_ends_in_success():

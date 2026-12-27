@@ -39,13 +39,14 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     <li><a href="#roadmap">roadmap</a></li>
     <li><a href="#background">background</a></li>
     <li><a href="#contact">contact</a></li>
+    <li><a href="#privacy">privacy</a></li>
   </ul>
 </nav>
 <main id="main">
 <header id="top">
   <h1>{{ profile.name }}</h1>
   <p class="lead">{{ profile.summary }}</p>
-  <p>Based in {{ profile.location }}. By day I analyse operations across more than 500 telecom sites at IHS Towers. I am also an AI Software Engineer at Ace Embedded.</p>
+  <p>Based in {{ profile.location }}. By day I analyse operations across hundreds of telecom sites at IHS Towers. I am also an AI Software Engineer at Ace Embedded.</p>
   <section class="console" aria-label="Site API">
     <div class="routes">
     {% for s in sections %}
@@ -165,6 +166,16 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   <h2>Contact</h2>
   <p>I am open to backend, AI engineering, data science and project management roles.</p>
   <p class="links"><a href="mailto:{{ contact.email }}">{{ contact.email }}</a> <a href="{{ contact.github }}">GitHub</a> <a href="{{ contact.linkedin }}">LinkedIn</a></p>
+</section>
+
+<section id="privacy">
+  <h2>Privacy</h2>
+  <p>This site sets no cookies and has no analytics, ads or tracking. The visitor log on the first page stays in your browser and is never sent.</p>
+  <dl class="case">
+    <div><dt>In your browser</dt><dd>If you find trophies on the first page, your browser remembers which ones. Clearing this site's data removes them.</dd></div>
+    <div><dt>GitHub</dt><dd>GitHub hosts this site and records the IP address of each visitor for security. The roadmap and the git log command also ask GitHub for my latest work, so it receives those requests. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</dd></div>
+    <div><dt>Email</dt><dd>If you write to me, I use your message and address only to reply. Ask me and I will delete them.</dd></div>
+  </dl>
 </section>
 </main>
 </div>

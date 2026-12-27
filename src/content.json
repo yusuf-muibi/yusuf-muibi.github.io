@@ -305,13 +305,13 @@
   },
   "delivery": [
     {
-      "id": "orca",
-      "name": "Project ORCA",
+      "id": "operations_dashboard",
+      "name": "Operations dashboard",
       "where": "IHS Towers",
-      "problem": "Management needed one clear view of fuel supply performance across many sites.",
+      "problem": "Management needed one clear view of performance across many sites.",
       "work": "I started the project, picked a team, and we built a Power BI dashboard connected to operational records.",
       "result": "Management can review performance across sites and base decisions on evidence.",
-      "note": "Internal system, so there is no public code."
+      "note": "Internal work, so there are no public details or code."
     },
     {
       "id": "curatelearn",

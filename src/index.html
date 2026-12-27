@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="assets/term.css">
 </head>
 <body>
-<a class="skip" href="portfolio.html">Go straight to the portfolio</a>
+<nav aria-label="Shortcut"><a class="skip" href="portfolio.html">Go straight to the portfolio</a></nav>
 <main id="screen">
   <div id="log" role="log" aria-label="Command line output">
     <div id="static">
@@ -26,14 +26,15 @@
     <label id="prompt" for="cmd">C:\yusuf&gt;</label>
     <span class="field"><span id="ghost" aria-hidden="true"></span><input id="cmd" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="tip"></span>
   </form>
+  <p id="tip" class="skip">Type help for a list of commands. Tab completes a word. 0 or Escape goes back to the start.</p>
 </main>
 <aside id="watch" aria-hidden="true" hidden><p>visitor.log<span>stays in your browser</span></p><div></div></aside>
-<p id="tip" class="skip">Type help for a list of commands. Tab completes a word. 0 or Escape goes back to the start.</p>
 <footer id="bar" hidden>
   <button id="back" type="button">0 back to start</button>
   <div id="keys" role="group" aria-label="Quick commands"></div>
   <button id="score" type="button" title="Trophies found"></button>
   <a href="portfolio.html">portfolio</a>
+  <a href="portfolio.html#privacy">privacy</a>
 </footer>
 <noscript><style>#bar,#line{display:none}</style></noscript>
 <script type="application/json" id="data">{{ data }}</script>
