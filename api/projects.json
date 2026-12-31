@@ -1,5 +1,76 @@
 [
   {
+    "id": "nurse_etr",
+    "name": "Nurse ETR Agent",
+    "repo": "https://github.com/yusuf-muibi/nurse-etr-agent",
+    "purpose": "Turns a nurse's plain message into structured patient records, works out the time between doses and sends reminders to a chat webhook.",
+    "stack": [
+      "FastAPI",
+      "Gemini API",
+      "APScheduler",
+      "SQLAlchemy",
+      "SQLite"
+    ],
+    "tests_passing": 74,
+    "trace_title": "POST /agent/message",
+    "trace": [
+      {
+        "step": "Check the shared secret",
+        "detail": "Constant time comparison, enforced once a secret is configured",
+        "fail": "401",
+        "reply": {
+          "detail": "Invalid or missing webhook secret"
+        },
+        "test": "a message without the shared secret"
+      },
+      {
+        "step": "Log the request",
+        "detail": "Sender and length only, never the patient text"
+      },
+      {
+        "step": "Ask the model for JSON",
+        "detail": "One intent from a fixed list, plus its fields",
+        "fail": "unknown",
+        "reply": {
+          "response": "❌ Sorry, I couldn't complete that action. Please check the patient ID and try again.",
+          "intent": "unknown",
+          "success": false
+        },
+        "test": "a message the model cannot understand",
+        "status": "200",
+        "still_replies": true
+      },
+      {
+        "step": "Run the matching service",
+        "detail": "Ordinary Python writes the record. The model never touches the database"
+      },
+      {
+        "step": "Reply to the nurse",
+        "detail": "Fixed templates, not generated text",
+        "ok": "200",
+        "reply": {
+          "intent": "prescribe_medication",
+          "success": true
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "choice": "Use the model to read, not to act",
+        "reason": "It only picks an intent and fills fields. Code decides what is saved."
+      },
+      {
+        "choice": "Never guess a dose interval",
+        "reason": "If a frequency is unclear, no reminder is set and the nurse is told."
+      },
+      {
+        "choice": "Name every AI failure",
+        "reason": "A rejected key or a used up quota gets its own error code, and the nurse is told that nothing was saved."
+      }
+    ],
+    "next": "Move from SQLite to PostgreSQL and confirm the reminder format against a live chat channel."
+  },
+  {
     "id": "penvia",
     "name": "PenVia API",
     "repo": "https://github.com/yusuf-muibi/penvia-backend",
@@ -156,77 +227,6 @@
       }
     ],
     "next": "Shrink the first load of the online demo. It downloads about 6 MB, because it brings Python with it."
-  },
-  {
-    "id": "nurse_etr",
-    "name": "Nurse ETR Agent",
-    "repo": "https://github.com/yusuf-muibi/nurse-etr-agent",
-    "purpose": "Turns a nurse's plain message into structured patient records, works out the time between doses and sends reminders to a chat webhook.",
-    "stack": [
-      "FastAPI",
-      "Gemini API",
-      "APScheduler",
-      "SQLAlchemy",
-      "SQLite"
-    ],
-    "tests_passing": 74,
-    "trace_title": "POST /agent/message",
-    "trace": [
-      {
-        "step": "Check the shared secret",
-        "detail": "Constant time comparison, enforced once a secret is configured",
-        "fail": "401",
-        "reply": {
-          "detail": "Invalid or missing webhook secret"
-        },
-        "test": "a message without the shared secret"
-      },
-      {
-        "step": "Log the request",
-        "detail": "Sender and length only, never the patient text"
-      },
-      {
-        "step": "Ask the model for JSON",
-        "detail": "One intent from a fixed list, plus its fields",
-        "fail": "unknown",
-        "reply": {
-          "response": "❌ Sorry, I couldn't complete that action. Please check the patient ID and try again.",
-          "intent": "unknown",
-          "success": false
-        },
-        "test": "a message the model cannot understand",
-        "status": "200",
-        "still_replies": true
-      },
-      {
-        "step": "Run the matching service",
-        "detail": "Ordinary Python writes the record. The model never touches the database"
-      },
-      {
-        "step": "Reply to the nurse",
-        "detail": "Fixed templates, not generated text",
-        "ok": "200",
-        "reply": {
-          "intent": "prescribe_medication",
-          "success": true
-        }
-      }
-    ],
-    "decisions": [
-      {
-        "choice": "Use the model to read, not to act",
-        "reason": "It only picks an intent and fills fields. Code decides what is saved."
-      },
-      {
-        "choice": "Never guess a dose interval",
-        "reason": "If a frequency is unclear, no reminder is set and the nurse is told."
-      },
-      {
-        "choice": "Name every AI failure",
-        "reason": "A rejected key or a used up quota gets its own error code, and the nurse is told that nothing was saved."
-      }
-    ],
-    "next": "Move from SQLite to PostgreSQL and confirm the reminder format against a live chat channel."
   },
   {
     "id": "country_currency",

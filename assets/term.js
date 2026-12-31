@@ -1,8 +1,11 @@
 import { Budget, chart, closest, doseHours, naira, parse, race, walk } from "./sim.js";
+import { makeAnswer } from "./facts.js";
+import { makeApi, makeTables, readCurl, sql } from "./query.js";
 
 const $ = (id) => document.getElementById(id);
 const data = JSON.parse($("data").textContent);
 const log = $("log"), form = $("line"), input = $("cmd"), ghost = $("ghost"), keys = $("keys");
+const panel = $("term"), screen = $("screen");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
 const HOME = "https://github.com/yusuf-muibi";
@@ -35,9 +38,9 @@ const pick = (text, command = text) => {
 };
 
 function follow() {
-  const bottom = document.documentElement.scrollHeight - innerHeight;
-  const top = anchor ? anchor.getBoundingClientRect().top + scrollY - 12 : bottom;
-  scrollTo(0, Math.max(0, Math.min(bottom, top)));
+  const bottom = screen.scrollHeight - screen.clientHeight;
+  const top = anchor ? anchor.getBoundingClientRect().top - screen.getBoundingClientRect().top + screen.scrollTop - 12 : bottom;
+  screen.scrollTop = Math.max(0, Math.min(bottom, top));
 }
 async function wait(ms) {
   if (stopped) throw new Stop();
@@ -141,7 +144,7 @@ const COUNT = Object.keys(TROPHIES).length;
 let found = new Set();
 try { found = new Set(JSON.parse(localStorage.getItem("trophies") || "[]").filter((t) => t in TROPHIES)); } catch { /* private window */ }
 
-function showScore() { $("score").replaceChildren(c("label", "trophies "), `${found.size}/${COUNT}`); }
+function showScore() { $("score").hidden = false; $("score").replaceChildren(c("label", "trophies "), `${found.size}/${COUNT}`); }
 async function earn(id) {
   if (found.has(id)) return;
   found.add(id);
@@ -162,7 +165,7 @@ let mode = null, here = [];
 let fresh = true;      // the first screen is showing, so there is nothing to go back to
 let homeNext = false;  // "back to start" was pressed while something was running
 const path = () => "C:\\yusuf" + here.map((p) => "\\" + p).join("");
-const HOME_KEYS = ["attack", "debug", "train", "dose", "whoami", "hire", "help"];
+const HOME_KEYS = ["help", "tables", "attack", "debug", "train", "dose", "hire"];
 
 function setKeys(list) {
   keys.replaceChildren(...list.map((k) => {
@@ -176,7 +179,7 @@ function setKeys(list) {
 }
 function refresh() {
   $("prompt").textContent = mode ? mode.prompt : path() + ">";
-  document.body.classList.toggle("busy", busy);
+  panel.classList.toggle("busy", busy);
   if (busy) {
     const b = el("button", "", "stop");
     b.type = "button";
@@ -198,7 +201,7 @@ async function home() {
   log.replaceChildren();
   hurry = true;
   await intro();
-  scrollTo(0, 0);
+  screen.scrollTop = 0;
 }
 
 /* ---------- Facts, from the same file as the JSON API ---------- */
@@ -236,6 +239,8 @@ async function about() {
   await gap();
   await say("Keep reading: ", pick("projects"), "  ", pick("work"), "  ", pick("experience"), "  ", pick("stack"), "  ", pick("education"));
 }
+const tables = makeTables(data), api = makeApi(), answer = makeAnswer(data);
+let token = false, typedLine = "";
 const FILES = {
   "about.txt": about,
   "contact.txt": () => run("contact"),
@@ -292,11 +297,16 @@ const commands = {
       ["roadmap", "What I am building next"], ["git log", "My latest commits, live from GitHub"],
       ["contact", "Ways to reach me"], ["hire", "Opens a ticket"],
     ]);
+    await group("For backend people", [
+      ["tables", "Query this site with SQL"], ["select name, tests from projects", "Where, order by, limit and count(*) work"],
+      ["login", "Then POST to my budgeting API with curl"], ["trace penvia 401", "Watch a bad request get refused"],
+      ["ask what went wrong once", "Or just ask in plain words"],
+    ]);
     await group("It is a real enough command line", [
       ["dir", "List files. Also ls, cd, type, cat, tree"], ["curl api/contact.json", "Every fact here is also a JSON file"],
       ["stack | grep SQL", "Pipes work"], ["color 0a", "Paint it like 1995. color alone resets it"],
       ["top", "What is running"], ["ping lagos", "Check whether I might be awake"],
-      ["trophies", "12 hidden things. Hints included"], ["cls", "Clear the screen"], ["portfolio", "The version without the jokes"], ["0", "Back to the start, from anywhere"],
+      ["trophies", "12 hidden things. Hints included"], ["cls", "Clear the screen"], ["portfolio", "The page without the jokes"], ["0", "Back to the start, from anywhere"], ["exit", "Close the terminal. Escape does it too"],
     ]);
     await quiet("Not everything is listed. Obviously.");
   },
@@ -327,7 +337,7 @@ const commands = {
     for (const job of data.profile.earlier) { await gap(); await say(c("strong", `${job.role}, ${job.where}`)); await quiet(job.period); await say(job.work); }
   },
   education: async () => { for (const e of data.profile.education) await say(e); },
-  roadmap: async () => { for (const r of data.roadmap) await row(link(r.id, r.repo), `${r.purpose}. ${r.status[0].toUpperCase()}${r.status.slice(1)}.`, "9rem"); },
+  roadmap: async () => { for (const r of data.roadmap) await row(r.status === "planned" ? r.id : link(r.id, r.repo), `${r.purpose}. ${r.status[0].toUpperCase()}${r.status.slice(1)}.`, "9rem"); },
   contact: async () => {
     await row(c("dim", "email"), link(data.contact.email, `mailto:${data.contact.email}`));
     await row(c("dim", "github"), link("yusuf-muibi", data.contact.github));
@@ -340,7 +350,7 @@ const commands = {
     const p = project(id), d = data.delivery.find((x) => x.id === id), r = data.roadmap.find((x) => x.id === id);
     if (p) return showProject(p);
     if (d) return showWork(d);
-    if (r) { await say(`${r.purpose}. ${r.status[0].toUpperCase()}${r.status.slice(1)}.`); return say(link(r.repo.replace("https://", ""), r.repo)); }
+    if (r) { await say(`${r.purpose}. ${r.status[0].toUpperCase()}${r.status.slice(1)}.`); return r.status === "planned" ? quiet("Nothing to show yet.") : say(link(r.repo.replace("https://", ""), r.repo)); }
     return say(`There is no ${args[0]}. Try `, pick("projects"), ".");
   },
   dir: async (args) => {
@@ -378,9 +388,50 @@ const commands = {
     };
     await draw(FILES, 0);
   },
+  tables: async () => {
+    for (const [name, rows] of Object.entries(tables)) await row(pick(name, `select * from ${name}`), `${rows.length} rows: ${Object.keys(rows[0]).join(", ")}`, "8rem");
+    await quiet("Try your own: select name, tests from projects where tests > 20 order by tests desc");
+  },
+  select: async () => {
+    const { error, columns, rows } = sql(tables, typedLine.split("|")[0]);
+    if (error) return say(c("bad", "ERROR  "), error);
+    await quiet(columns.join(" | "));
+    for (const r of rows) await say(r.join(" | "));
+    await quiet(`(${rows.length} ${rows.length === 1 ? "row" : "rows"})`);
+  },
+  login: async () => {
+    token = true;
+    await say(c("ok", "A demo token now goes with every request from this tab."));
+    await say(pick(`curl -X POST /api/v1/income -d '{"income": 100000}'`));
+    await say(pick(`curl -X POST /api/v1/spending -d '{"category": "wants", "spending": 5000}'`));
+    await quiet("The rules of my budgeting API, running in your browser. Change the numbers. Try to break it.");
+  },
+  trace: async (args) => {
+    const p = project(args[0]?.toLowerCase());
+    if (!p) return say("Follow a request through: ", ...data.projects.flatMap((x) => [pick(x.id, `trace ${x.id}`), "  "]));
+    const stop = args[1] ? p.trace.findIndex((t, i) => t.fail === args[1] || (t.fail && String(i + 1) === args[1])) : -1;
+    const bad = async () => { for (const [i, t] of p.trace.entries()) if (t.fail) await row(pick(`step ${i + 1}`, `trace ${p.id} ${i + 1}`), `${t.test}, ${t.fail}`, "5rem"); };
+    if (args[1] && stop < 0) { await say(`${p.name} does not refuse anything with ${args[1]}. It does refuse:`); return bad(); }
+    dispatchEvent(new CustomEvent("trace", { detail: { id: p.id, stop } }));
+    const end = stop < 0 ? p.trace.length - 1 : stop, last = p.trace[end];
+    await quiet(p.trace_title);
+    for (const [i, t] of p.trace.slice(0, end + 1).entries()) { await wait(160); await say(c(i === stop ? "bad" : "ok", i === stop ? "x " : "+ "), t.step); }
+    await say(c(stop < 0 ? "ok" : "bad", String(last.status || last.fail || last.ok)), "  ", JSON.stringify(last.reply));
+    if (stop < 0) { await quiet("Now send something bad:"); await bad(); }
+  },
+  ask: async (args) => (args.length ? say(answer(args.join(" ")).text) : say("Ask me something, for example: ", pick("ask what went wrong once"))),
   curl: async (args) => {
+    const request = readCurl(args);
+    if (request.path?.startsWith("/api/v1/") || (request.path && request.method !== "GET")) {
+      const [status, body] = api({ ...request, token: request.token || token });
+      await say(c(status === 200 ? "ok" : "bad", `HTTP ${status}`), c("dim", "  simulated in your browser"));
+      for (const line of JSON.stringify(body, null, 2).split("\n")) await say(line);
+      if (status === 401) await say("Send a token with -H, or ", pick("login"), " once.");
+      if (status === 404) await say("The two routes are POST /api/v1/income and POST /api/v1/spending. ", pick("login"), " has examples.");
+      return;
+    }
     const name = (args.at(-1) || "").match(/api\/(\w+)(?:\.json)?$/)?.[1];
-    if (!name) return say("Only my own API is open: ", ...Object.keys(data).flatMap((n) => [pick(n, `curl api/${n}.json`), "  "]));
+    if (!name) return say("These files are real requests: ", ...Object.keys(data).flatMap((n) => [pick(n, `curl api/${n}.json`), "  "]));
     const started = performance.now();
     let reply, text;
     try { reply = await fetch(`api/${name}.json`); text = reply.ok ? await reply.text() : ""; }
@@ -454,22 +505,22 @@ const commands = {
   },
   color: async (args) => {
     const palette = ["#0c0c0c", "#0037da", "#13a10e", "#3a96dd", "#c50f1f", "#881798", "#c19c00", "#cccccc", "#767676", "#3b78ff", "#16c60c", "#61d6d6", "#e74856", "#b4009e", "#f9f1a5", "#f2f2f2"];
-    const root = document.documentElement;
+    const root = panel;
     if (!args.length) { root.removeAttribute("style"); root.classList.remove("painted"); return say("Back to boring."); }
     const code = /^([0-9a-f])([0-9a-f])$/i.exec(args[0]);
     if (!code) return say("Two characters: background, then text. Try ", pick("color 0a"), ", ", pick("color 1f"), " or ", pick("color f0"), ".");
     const [back, text] = [parseInt(code[1], 16), parseInt(code[2], 16)];
     if (back === text) return say("Text the same colour as the background? Bold. Also refused.");
     root.style.setProperty("--bg", palette[back]);
-    root.style.setProperty("--fg", palette[text]);
+    root.style.setProperty("--tx", palette[text]);
     root.classList.add("painted");
     await say("Lovely.");
   },
-  cls: async () => { log.replaceChildren(); anchor = null; scrollTo(0, 0); },
+  cls: async () => { log.replaceChildren(); anchor = null; },
   history: async () => { for (const [i, line] of history.entries()) await say(`${String(i + 1).padStart(3)}  ${line}`); },
   echo: async (args) => say(args.join(" ") || "Hello? Hello? Hello?"),
   date: async () => say(`${lagos({ dateStyle: "full", timeStyle: "short" })}, Lagos time`),
-  ver: async () => say("Yusuf Muibi [Version 1.0, in active development]"),
+  ver: async () => say("Yusuf Muibi [Version 2.0, in active development]"),
   portfolio: async () => { await say("Opening my portfolio..."); await wait(300); location.href = "portfolio.html"; },
   vim: async () => {
     let tries = 0;
@@ -516,7 +567,7 @@ const commands = {
     await say("visitor is not in the sudoers file. This incident will be reported to Yusuf, who will be impressed.");
     await say("There is one thing you may run as admin: ", pick("sudo hire yusuf"));
   },
-  exit: async () => say("There is no exit. There is only ", pick("contact"), "."),
+  exit: async () => { panel.dispatchEvent(new Event("close")); await say("You left. The cursor will wait."); },
   grep: async () => say("grep needs something to search. Try ", pick("stack | grep SQL"), "."),
 };
 const ALIASES = { ls: "dir", cat: "type", clear: "cls", man: "help", "?": "help", about: "whoami", yusuf: "whoami", skills: "stack", email: "contact", del: "rm", format: "rm",
@@ -527,6 +578,7 @@ const resolve = (name) => { const n = name.toLowerCase(); return ALIASES[n] || n
 async function run(name, args = []) { await commands[name](args); }
 
 async function runLine(text) {
+  typedLine = text;
   const stages = parse(text).filter((s) => s.length);
   if (!stages.length) return;
   const [first, ...filters] = stages;
@@ -534,6 +586,8 @@ async function runLine(text) {
   const name = resolve(first[0]);
   if (!Object.hasOwn(commands, name)) {
     if (project(name) || data.roadmap.some((r) => r.id === name) || data.delivery.some((d) => d.id === name)) return run("open", [name]);
+    const plain = text.trim().split(/\s+/).length > 2 && answer(text);
+    if (plain?.found) return say(plain.text);
     const near = closest(name, [...Object.keys(commands), ...Object.keys(ALIASES)].filter((n) => n.length > 1));
     if (near) note(`"${first[0].slice(0, 30)}" is close enough. We have all been there.`);
     return near ? say(`'${first[0]}' is not a command. Did you mean `, pick(near), "?")
@@ -541,14 +595,19 @@ async function runLine(text) {
   }
   if (!filters.length) return run(name, first.slice(1));
 
-  const bad = filters.find((f) => resolve(f[0]) !== "grep" || !f[1]);
-  if (bad) return say("After a pipe I only know grep, with a word to look for.");
+  const bad = filters.find((f) => !["grep", "head", "wc"].includes(resolve(f[0])) || (resolve(f[0]) === "grep" && !f[1]));
+  if (bad) return say("After a pipe I know grep with a word to look for, head and wc.");
   if (["attack", "debug", "train", "dose", "hire", "vim", "cls", "portfolio"].includes(name)) return say(`${name} does not fit through a pipe.`);
   const box = el("div");
   target = box;
   try { await run(name, first.slice(1)); } finally { target = log; }
   let lines = [...box.children];
-  for (const f of filters) lines = lines.filter((l) => l.textContent.toLowerCase().includes(f[1].toLowerCase()));
+  for (const f of filters) {
+    const name = resolve(f[0]);
+    if (name === "grep") lines = lines.filter((l) => l.textContent.toLowerCase().includes(f[1].toLowerCase()));
+    else if (name === "head") lines = lines.slice(0, Math.abs(parseInt(f.at(-1), 10)) || 10);
+    else lines = [el("div", "", String(lines.length))];
+  }
   if (!lines.length) return say("Nothing matched. The pipe works, though.");
   for (const l of lines) { log.append(l); follow(); await wait(16); }
   await earn("plumber");
@@ -717,7 +776,7 @@ async function train(args) {
   const go = async (scaled) => {
     const seed = Math.floor(Math.random() * 1e9);
     const match = race(seed, scaled);
-    const columns = Math.max(24, Math.min(64, Math.floor(log.clientWidth / 10.9) - 1)), height = 12;
+    const columns = Math.max(24, Math.min(64, Math.floor(log.clientWidth / 8.6) - 1)), height = 12;
     let steps = 0;
     const errors = [];
     const box = await say("");
@@ -885,6 +944,8 @@ function completions(text) {
   if (name === "open") pool = [...data.projects, ...data.delivery, ...data.roadmap].map((p) => p.id);
   if (name === "curl") pool = Object.keys(data).map((n) => `api/${n}.json`);
   if (name === "git") pool = ["log", "blame"];
+  if (name === "trace") pool = data.projects.map((p) => p.id);
+  if (name === "select") pool = Object.keys(tables);
   return pool.filter((n) => n.toLowerCase().startsWith(last)).map((n) => [...words.slice(0, -1), n].join(" "));
 }
 function suggestion() {
@@ -893,10 +954,9 @@ function suggestion() {
   const best = completions(text)[0];
   return best && best.length > text.length ? text + best.slice(text.length) : "";
 }
-function suggest() { ghost.textContent = suggestion(); }
+function suggest() { ghost.textContent = suggestion().slice(input.value.length); input.dispatchEvent(new Event("mirror")); }
 
 input.addEventListener("input", suggest);
-form.addEventListener("submit", (event) => { event.preventDefault(); submit(input.value); });
 input.addEventListener("keydown", (event) => {
   if (event.key === "Tab" && !event.shiftKey) {
     const text = suggestion();
@@ -912,16 +972,17 @@ input.addEventListener("keydown", (event) => {
   }
 });
 addEventListener("keydown", (event) => {
+  if (panel.dataset.open !== "true" || !panel.contains(document.activeElement)) return;
   if (event.ctrlKey && event.key.toLowerCase() === "l") { event.preventDefault(); if (!busy) submit("cls"); return; }
   const cancel = event.key === "Escape" || (event.ctrlKey && event.key.toLowerCase() === "c" && getSelection().isCollapsed);
   if (cancel) {
     if (busy) stop();
     else if (mode) goHome();
-    else { input.value = ""; suggest(); }
+    else if (input.value) { input.value = ""; suggest(); }
+    else if (event.key === "Escape") panel.dispatchEvent(new Event("close"));
   } else if (busy && !event.metaKey && !event.altKey && !event.ctrlKey) hurry = true;
-  else if (mouse && document.activeElement === document.body && event.key.length === 1 && !event.ctrlKey && !event.metaKey) input.focus();
 });
-$("screen").addEventListener("click", (event) => {
+screen.addEventListener("click", (event) => {
   if (busy) { hurry = true; return; }
   if (mouse && getSelection().isCollapsed && !event.target.closest("a,button")) input.focus({ preventScroll: true });
 });
@@ -931,39 +992,37 @@ $("back").addEventListener("click", goHome);
 /* ---------- Start ---------- */
 
 async function intro() {
-  anchor = await quiet("Yusuf Muibi [Version 1.0, in active development]"); // keeps the name in view on a phone
+  anchor = await quiet("Yusuf Muibi [Version 2.0, in active development]");
   await quiet("(c) Lagos, Nigeria. All bugs reserved.");
   await gap();
-  const name = el("h1", "big", "");
-  log.append(name);
-  for (let i = 1; i < data.profile.name.length && !calm && !hurry; i++) { name.textContent = data.profile.name.slice(0, i); await wait(45); }
-  name.textContent = data.profile.name;
-  await typeOut(data.profile.summary, "", 9);
-  await gap();
-  await say("This looks like a boring command line. It is. Go on, try to break something:");
+  await say("Everything on this site is in here. Go on, try to break something:");
   await gap();
   await menu();
   await gap();
+  await say("Backend person? ", pick("tables"), "  ", pick("login"), "  ", pick("trace"), "  ", pick("help"));
+  await gap();
 }
 
-async function start() {
-  log.replaceChildren();
-  form.hidden = false;
-  $("bar").hidden = false;
-  showScore();
-  startWatching();
-  busy = true;
-  refresh();
-  try { await intro(); }
-  catch (error) {
-    if (!(error instanceof Stop)) throw error;
-    stopped = false;
-    await home(); // stopping the introduction still leaves a complete first screen
-  }
-  busy = false; stopped = false; hurry = false; homeNext = false;
-  refresh();
-  const asked = resolve(decodeURIComponent(location.hash.slice(1)));
-  if (Object.hasOwn(commands, asked) || project(asked)) submit(asked);
-  else if (mouse) input.focus({ preventScroll: true });
+let started = null;
+/** Runs once. `quick` skips the pauses when a command is already waiting. */
+export function start(quick = false) {
+  if (quick) hurry = true;
+  return (started ||= (async () => {
+    log.replaceChildren();
+    showScore();
+    startWatching();
+    busy = true;
+    const waiting = input.value;
+    refresh();
+    try { await intro(); }
+    catch (error) {
+      if (!(error instanceof Stop)) throw error;
+      stopped = false;
+      await home(); // stopping the introduction still leaves a complete first screen
+    }
+    busy = false; stopped = false; hurry = false; homeNext = false;
+    if (!input.value) input.value = waiting;
+    refresh();
+  })());
 }
-start();
+export { submit };

@@ -1,0 +1,46 @@
+{% macro nav(home) %}
+<a class="skip" href="#main">Skip to content</a>
+<nav class="top" aria-label="Main">
+  {% if home %}<span></span>{% else %}<a class="me" href="./">{{ profile.name }}</a>{% endif %}
+  <span><a href="portfolio.html#work">Work</a><a href="portfolio.html#background">Background</a><a href="#contact">Contact</a></span>
+</nav>
+{% endmacro %}
+
+{% macro ask(placeholder, questions) %}
+<div class="ask" hidden>
+  <form class="ask-form"><input type="text" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" autocomplete="off" enterkeyhint="send" maxlength="200"><button type="submit">Ask</button></form>
+  <div class="ask-picks">{% for q in questions %}<button type="button">{{ q }}</button>{% endfor %}</div>
+  <p class="ask-text" role="status"></p>
+  <p class="ask-note">Answers come from the facts on this site. No AI model is running.</p>
+</div>
+{% endmacro %}
+
+{% macro network() %}
+<div class="net" hidden>
+  <canvas aria-hidden="true"></canvas>
+  <div class="net-foot">
+    <p role="status">A real neural network, guessing pay from experience and skill. Move across it to change its inputs. The pay data is made up, so it has no currency.</p>
+    <button type="button">Train it from zero</button>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro reach() %}
+<p class="reach"><a href="mailto:{{ contact.email }}">{{ contact.email }}</a> <a href="{{ contact.github }}">GitHub</a> <a href="{{ contact.linkedin }}">LinkedIn</a></p>
+{% endmacro %}
+
+{% macro terminal() %}
+<aside class="term" id="term" data-open="false" aria-label="Terminal" hidden>
+  <div class="term-head"><span>Terminal</span><button id="score" type="button" hidden></button><button id="toggle" type="button" aria-expanded="false" aria-controls="screen">Open terminal</button></div>
+  <div id="screen" tabindex="0" role="log" aria-label="Terminal output"><div id="log"></div></div>
+  <div id="watch" aria-hidden="true" hidden><div></div></div>
+  <div class="term-keys"><button id="back" type="button" hidden>back to start</button><div id="keys" role="group" aria-label="Quick commands"></div></div>
+  <form id="line" autocomplete="off">
+    <label id="prompt" for="cmd">C:\yusuf&gt;</label>
+    <span class="field"><span id="mirror" aria-hidden="true"><b></b><i> </i><b></b><em id="ghost">type help</em></span><input id="cmd" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="tip"></span>
+  </form>
+  <p id="tip" class="skip">Type help for a list of commands. Tab completes a word. Escape closes the terminal.</p>
+</aside>
+<script type="application/json" id="data">{{ data }}</script>
+<script type="module" src="assets/page.js"></script>
+{% endmacro %}
