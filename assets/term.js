@@ -213,6 +213,7 @@ async function showProject(p) {
   for (const d of p.decisions) await row(c("dim", "decision"), `${d.choice}. ${d.reason}`);
   await row(c("dim", "still to do"), p.next);
   await row(c("dim", "code"), link(p.repo.replace("https://", ""), p.repo));
+  if (p.demo) await row(c("dim", "demo"), link(p.demo.replace("https://", ""), p.demo));
   if (p.id === "penvia") await say("Do not take my word for it: ", pick("attack"));
   if (p.id === "nurse_etr") await say("Try to confuse it: ", pick("dose"));
 }
@@ -335,7 +336,7 @@ const commands = {
   },
   open: async (args) => {
     if (!args.length) return say("Open what? ", ...data.projects.flatMap((p) => [pick(p.id, `open ${p.id}`), "  "]));
-    const id = args[0].toLowerCase().replace(/\.txt$/, "").replace("nurse", "nurse_etr").replace("nurse_etr_etr", "nurse_etr").replace(/^country$/, "country_currency");
+    const id = args[0].toLowerCase().replace(/\.txt$/, "").replace("nurse", "nurse_etr").replace("nurse_etr_etr", "nurse_etr").replace(/^country$/, "country_currency").replace(/^left$/, "left_the_group");
     const p = project(id), d = data.delivery.find((x) => x.id === id), r = data.roadmap.find((x) => x.id === id);
     if (p) return showProject(p);
     if (d) return showWork(d);
