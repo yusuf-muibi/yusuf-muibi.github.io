@@ -160,6 +160,81 @@
       "next": "Return amounts as strings, so clients do not turn exact values back into floats."
     },
     {
+      "id": "left_the_group",
+      "name": "Left the group",
+      "repo": "https://github.com/yusuf-muibi/left-the-group",
+      "demo": "https://yusuf-muibi.github.io/left-the-group/",
+      "purpose": "Lists every Telegram group and channel you are in, suggests which ones look like spam, and leaves the ones you choose together. It runs on your own computer, so nobody else ever holds your login.",
+      "stack": [
+        "Python",
+        "aiohttp",
+        "Telethon",
+        "Pyodide",
+        "JavaScript",
+        "Playwright"
+      ],
+      "tests_passing": 55,
+      "trace_title": "POST /api/leave",
+      "trace": [
+        {
+          "step": "Check where the request came from",
+          "detail": "Only the app's own page may ask, not another website open in the browser",
+          "fail": "403",
+          "reply": {
+            "error": "This request did not come from the page."
+          },
+          "test": "a request from another website"
+        },
+        {
+          "step": "Check the typed word",
+          "detail": "Leaving cannot be undone, so one click is not enough",
+          "fail": "400",
+          "reply": {
+            "error": "Type LEAVE in capital letters.",
+            "field": "typed"
+          },
+          "test": "a request without the word LEAVE"
+        },
+        {
+          "step": "Compare the lists",
+          "detail": "The list you confirmed must match the server's list exactly",
+          "fail": "400",
+          "reply": {
+            "error": "The list changed since you opened this. Close it and look again.",
+            "field": ""
+          },
+          "test": "a list that changed after it was opened"
+        },
+        {
+          "step": "Look for groups you run",
+          "detail": "Refused here, and checked again before each chat is left"
+        },
+        {
+          "step": "Start leaving",
+          "detail": "One chat every 3 to 6 seconds, then Telegram is asked whether they are gone",
+          "ok": "200",
+          "reply": {
+            "stage": "leaving"
+          }
+        }
+      ],
+      "decisions": [
+        {
+          "choice": "Ask Telegram again before saying done",
+          "reason": "An accepted request is not proof. The app reads the list again and names any chat that is still there."
+        },
+        {
+          "choice": "Learn by counting",
+          "reason": "After three similar chats go the same way, it offers to move the rest and says why. No model, and nothing is sent anywhere."
+        },
+        {
+          "choice": "One codebase for the app and the demo",
+          "reason": "The online demo runs the app's own Python inside the browser, with invented chats. A separate demo would drift from the real thing."
+        }
+      ],
+      "next": "Shrink the first load of the online demo. It downloads about 6 MB, because it brings Python with it."
+    },
+    {
       "id": "nurse_etr",
       "name": "Nurse ETR Agent",
       "repo": "https://github.com/yusuf-muibi/nurse-etr-agent",

@@ -30,6 +30,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     <li><a href="#projects">projects</a>
       <ul>
         <li><a href="#penvia">penvia</a></li>
+        <li><a href="#left_the_group">left_the_group</a></li>
         <li><a href="#nurse_etr">nurse_etr</a></li>
         <li><a href="#country_currency">country_currency</a></li>
       </ul>
@@ -119,6 +120,49 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       <div><dt>Built with</dt><dd>Flask, PostgreSQL, SQLAlchemy, Alembic, JWT, Docker</dd></div>
       <div><dt>Tests</dt><dd>30 passing</dd></div>
       <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/penvia-backend">yusuf-muibi/penvia-backend</a></dd></div>
+    </dl>
+  </article>
+  <article id="left_the_group">
+    <h3>Left the group</h3>
+    <p>Lists every Telegram group and channel you are in, suggests which ones look like spam, and leaves the ones you choose together. It runs on your own computer, so nobody else ever holds your login.</p>
+    <div class="split">
+      <div class="trace" data-trace="left_the_group">
+        <h4><code>POST /api/leave</code><button type="button" class="run" hidden>Run</button></h4>
+        <ol>
+          <li data-code="403" data-status="403" data-test="a request from another website" data-reply="{&#34;error&#34;: &#34;This request did not come from the page.&#34;}">
+            <div><strong>Check where the request came from</strong><span>Only the app&#39;s own page may ask, not another website open in the browser</span></div>
+<button type="button" class="fail" aria-label="Test 403: a request from another website">Test 403</button>          </li>
+          <li data-code="400" data-status="400" data-test="a request without the word LEAVE" data-reply="{&#34;error&#34;: &#34;Type LEAVE in capital letters.&#34;, &#34;field&#34;: &#34;typed&#34;}">
+            <div><strong>Check the typed word</strong><span>Leaving cannot be undone, so one click is not enough</span></div>
+<button type="button" class="fail" aria-label="Test 400: a request without the word LEAVE">Test 400</button>          </li>
+          <li data-code="400" data-status="400" data-test="a list that changed after it was opened" data-reply="{&#34;error&#34;: &#34;The list changed since you opened this. Close it and look again.&#34;, &#34;field&#34;: &#34;&#34;}">
+            <div><strong>Compare the lists</strong><span>The list you confirmed must match the server&#39;s list exactly</span></div>
+<button type="button" class="fail" aria-label="Test 400: a list that changed after it was opened">Test 400</button>          </li>
+          <li data-code="" data-status="">
+            <div><strong>Look for groups you run</strong><span>Refused here, and checked again before each chat is left</span></div>
+          </li>
+          <li data-code="200" data-status="200" data-reply="{&#34;stage&#34;: &#34;leaving&#34;}">
+            <div><strong>Start leaving</strong><span>One chat every 3 to 6 seconds, then Telegram is asked whether they are gone</span></div>
+<b class="ok">200</b>          </li>
+        </ol>
+        <p class="verdict">Request succeeded</p>
+        <pre class="out">200 {&#34;stage&#34;: &#34;leaving&#34;}</pre>
+      </div>
+      <div class="notes">
+        <h4>Ask Telegram again before saying done</h4>
+        <p>An accepted request is not proof. The app reads the list again and names any chat that is still there.</p>
+        <h4>Learn by counting</h4>
+        <p>After three similar chats go the same way, it offers to move the rest and says why. No model, and nothing is sent anywhere.</p>
+        <h4>One codebase for the app and the demo</h4>
+        <p>The online demo runs the app&#39;s own Python inside the browser, with invented chats. A separate demo would drift from the real thing.</p>
+        <h4>What I would change next</h4>
+        <p>Shrink the first load of the online demo. It downloads about 6 MB, because it brings Python with it.</p>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>Built with</dt><dd>Python, aiohttp, Telethon, Pyodide, JavaScript, Playwright</dd></div>
+      <div><dt>Tests</dt><dd>55 passing</dd></div>
+<div><dt>Demo</dt><dd><a href="https://yusuf-muibi.github.io/left-the-group/">yusuf-muibi.github.io/left-the-group/</a></dd></div>      <div><dt>Code</dt><dd><a href="https://github.com/yusuf-muibi/left-the-group">yusuf-muibi/left-the-group</a></dd></div>
     </dl>
   </article>
   <article id="nurse_etr">

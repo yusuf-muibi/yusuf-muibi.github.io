@@ -98,6 +98,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     <dl class="facts">
       <div><dt>Built with</dt><dd>{{ p.stack | join(", ") }}</dd></div>
       <div><dt>Tests</dt><dd>{{ p.tests_passing }} passing</dd></div>
+      {% if p.demo is defined %}<div><dt>Demo</dt><dd><a href="{{ p.demo }}">{{ p.demo | replace("https://", "") }}</a></dd></div>{% endif %}
       <div><dt>Code</dt><dd><a href="{{ p.repo }}">{{ p.repo | replace("https://github.com/", "") }}</a></dd></div>
     </dl>
   </article>
