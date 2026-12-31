@@ -1,43 +1,47 @@
+{% import "_parts.html" as parts with context %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
-<title>{{ profile.name }}, backend, AI, data science and project management</title>
-<meta name="description" content="{{ profile.summary }} This looks like a boring command line. Try to break it.">
-<meta property="og:title" content="{{ profile.name }}, backend, AI, data science and project management">
-<meta property="og:description" content="This looks like a boring command line. Try to break it.">
-<meta name="theme-color" content="#0c0c0c">
-<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/term.css">
+{% include "_head.html" %}
 </head>
-<body>
-<nav aria-label="Shortcut"><a class="skip" href="portfolio.html">Go straight to the portfolio</a></nav>
-<main id="screen">
-  <div id="log" role="log" aria-label="Command line output">
-    <div id="static">
-      <h1>{{ profile.name }}</h1>
-      <p>{{ profile.summary }}</p>
-      <p>Based in {{ profile.location }}. <a href="portfolio.html">Go straight to the portfolio</a>, or write to <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>.</p>
-    </div>
+<body class="home">
+{{ parts.nav(true) }}
+<main id="main">
+<header class="hero">
+  <canvas class="map" aria-hidden="true"></canvas>
+  <div class="words">
+    <h1>{{ profile.name }}</h1>
+    <p class="sum">{{ profile.summary }}</p>
+    {{ parts.ask("Ask about my work", ["What AI work have you done?", "Can you lead a project?", "What went wrong once?", "Are you available?"]) }}
+    <p class="go"><a class="pull" href="portfolio.html">See my work</a> <a class="pull" href="#contact">Contact</a></p>
   </div>
-  <form id="line" autocomplete="off" hidden>
-    <label id="prompt" for="cmd">C:\yusuf&gt;</label>
-    <span class="field"><span id="ghost" aria-hidden="true"></span><input id="cmd" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="tip"></span>
-  </form>
-  <p id="tip" class="skip">Type help for a list of commands. Tab completes a word. 0 or Escape goes back to the start.</p>
+</header>
+
+<section class="flow">
+  <h2>Requests, moving through what I built</h2>
+  <div class="lanes">
+    <canvas aria-hidden="true"></canvas>
+    {% for p in projects[:3] %}
+    <a class="lane" href="portfolio.html#{{ p.id }}"><strong>{{ p.name }}</strong>
+      <ol aria-hidden="true">{% for t in p.trace %}<li style="left:{{ ((loop.index0 + 0.75) / (p.trace | length + 0.5) * 100) | round(2) }}%">{{ t.step }}</li>{% endfor %}</ol></a>
+    {% endfor %}
+  </div>
+  <div class="flow-foot" hidden><button type="button">Send a bad request</button><p role="status">Bad ones are refused and drop out. A simulation of the real steps.</p></div>
+</section>
+
+<section class="brain">
+  <h2>I check the simple answer first</h2>
+  {{ parts.network() }}
+  <p class="more"><a href="portfolio.html#experiments">What my experiments taught me</a></p>
+</section>
+
+<section id="contact" class="end">
+  <h2>Let us talk</h2>
+  <p class="big">I am open to backend, AI engineering, data science and project management roles.</p>
+  {{ parts.reach() }}
+  <p class="meta"><a href="portfolio.html#privacy">Privacy</a> <a href="#main">Back to top</a></p>
+</section>
 </main>
-<aside id="watch" aria-hidden="true" hidden><p>visitor.log<span>stays in your browser</span></p><div></div></aside>
-<footer id="bar" hidden>
-  <button id="back" type="button">0 back to start</button>
-  <div id="keys" role="group" aria-label="Quick commands"></div>
-  <button id="score" type="button" title="Trophies found"></button>
-  <a href="portfolio.html">portfolio</a>
-  <a href="portfolio.html#privacy">privacy</a>
-</footer>
-<noscript><style>#bar,#line{display:none}</style></noscript>
-<script type="application/json" id="data">{{ data }}</script>
-<script type="module" src="assets/term.js"></script>
+{{ parts.terminal() }}
 </body>
 </html>

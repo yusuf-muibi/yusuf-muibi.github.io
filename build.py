@@ -1,4 +1,4 @@
-"""Build the site: one content file in, a command line, a portfolio page and a JSON API out.
+"""Build the site: one content file in, a landing page, a portfolio page and a JSON API out.
 
 Usage: python build.py
 """
@@ -12,8 +12,14 @@ ROOT = Path(__file__).parent
 SECTIONS = ("profile", "projects", "experiments", "delivery", "roadmap", "contact")
 
 
+# The order visitors meet the projects in. A project that is not listed goes to the end.
+LEAD = ["nurse_etr", "penvia", "left_the_group", "country_currency"]
+
+
 def load():
-    return json.loads((ROOT / "src/content.json").read_text(encoding="utf-8"))
+    content = json.loads((ROOT / "src/content.json").read_text(encoding="utf-8"))
+    content["projects"].sort(key=lambda p: LEAD.index(p["id"]) if p["id"] in LEAD else len(LEAD))
+    return content
 
 
 def render(content):
@@ -34,7 +40,7 @@ def render(content):
     data = json.dumps({name: content[name] for name in SECTIONS}, ensure_ascii=False).replace("<", "\\u003c")
     for template in ("index.html", "portfolio.html"):
         files[template] = env.get_template(template).render(
-            **content, sections=SECTIONS, sample=files["api/contact.json"], data=Markup(data)
+            **content, data=Markup(data)
         ) + "\n"
     return files
 
@@ -43,7 +49,7 @@ def main():
     for path, text in render(load()).items():
         target = ROOT / path
         target.parent.mkdir(exist_ok=True)
-        target.write_text(text, encoding="utf-8")
+        target.write_text(text, encoding="utf-8", newline="\n")
         print("wrote", path)
 
 

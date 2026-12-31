@@ -1,186 +1,104 @@
+{% import "_parts.html" as parts with context %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ profile.name }}, backend, AI, data science and project management</title>
-<meta name="description" content="{{ profile.summary }}">
-<meta property="og:title" content="{{ profile.name }}, backend, AI, data science and project management">
-<meta property="og:description" content="{{ profile.summary }}">
-<meta name="theme-color" content="#0c0c0c">
-<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css">
-<script>
-// Hide the page for the start up sequence. If the main script never arrives, show everything.
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  document.documentElement.classList.add("motion", "booting");
-  setTimeout(function () { if (!window.siteReady) document.documentElement.className = ""; }, 4000);
-}
-</script>
+{% include "_head.html" %}
 </head>
-<body>
-<a class="skip" href="#main">Skip to content</a>
-<div id="boot" aria-hidden="true"><pre></pre><p>Tap or press any key to skip</p></div>
-<div class="frame">
-<nav aria-label="Contents">
-  <a class="me" href="#top">yusuf_muibi</a>
-  <ul>
-    <li><a href="./">back to command line</a></li>
-    <li><a href="#projects">projects</a>
-      <ul>
-      {% for p in projects %}
-        <li><a href="#{{ p.id }}">{{ p.id }}</a></li>
-      {% endfor %}
-      </ul>
-    </li>
-    <li><a href="#experiments">experiments</a></li>
-    <li><a href="#delivery">delivery</a></li>
-    <li><a href="#roadmap">roadmap</a></li>
-    <li><a href="#background">background</a></li>
-    <li><a href="#contact">contact</a></li>
-    <li><a href="#privacy">privacy</a></li>
-  </ul>
-</nav>
+<body class="inner">
+{{ parts.nav(false) }}
 <main id="main">
-<header id="top">
-  <h1>{{ profile.name }}</h1>
-  <p class="lead">{{ profile.summary }}</p>
-  <p>Based in {{ profile.location }}. By day I analyse operations across hundreds of telecom sites at IHS Towers. I am also an AI Software Engineer at Ace Embedded.</p>
-  <section class="console" aria-label="Site API">
-    <div class="routes">
-    {% for s in sections %}
-      <a href="api/{{ s }}.json" data-route="{{ s }}"{% if s == 'contact' %} aria-current="true"{% endif %}>GET /api/{{ s }}.json</a>
-    {% endfor %}
-    </div>
-    <div class="reply">
-      <p id="status" role="status">Everything on this page is also a JSON file. Pick a route or type a command.</p>
-      <pre tabindex="0" aria-label="Response"><code id="body">{{ sample }}</code></pre>
-      <form id="prompt" hidden>
-        <label for="command">$</label>
-        <input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help" aria-label="Command">
-      </form>
-    </div>
-  </section>
-</header>
+<h1 class="skip">{{ profile.name }}, portfolio</h1>
+<div class="wrap">
+<div class="side"><canvas class="map" aria-hidden="true"></canvas></div>
+<div class="answers">
 
-<section id="projects">
-  <h2>Projects</h2>
-  <p>Each entry follows one request through the system. The Test buttons send a bad request on purpose, to show how it is refused. These are simulations in your browser, with the replies the real code returns.</p>
+<section id="work">
+  <h2>What have you built?</h2>
   {% for p in projects %}
-  <article id="{{ p.id }}">
-    <h3>{{ p.name }}</h3>
-    <p>{{ p.purpose }}</p>
-    <div class="split">
+  <details class="p" id="{{ p.id }}">
+    <summary><h3>{{ p.name }}</h3><p>{{ p.purpose }}</p><b>Try to break it</b></summary>
+    <div>
       <div class="trace" data-trace="{{ p.id }}">
-        <h4><code>{{ p.trace_title }}</code><button type="button" class="run" hidden>Run</button></h4>
+        <div class="trace-head"><span class="trace-title">{{ p.trace_title }}</span><button type="button" class="run" hidden>Send a good request</button></div>
         <ol>
         {% for t in p.trace %}
-          <li data-code="{{ t.fail | default(t.ok | default('')) }}" data-status="{{ t.status | default(t.fail | default(t.ok | default(''))) }}"{% if t.test is defined %} data-test="{{ t.test }}"{% endif %}{% if t.still_replies is defined %} data-still-replies{% endif %}{% if t.reply is defined %} data-reply="{{ t.reply | readable_json }}"{% endif %}>
-            <div><strong>{{ t.step }}</strong><span>{{ t.detail }}</span></div>
-            {% if t.fail is defined %}<button type="button" class="fail" aria-label="Test {{ t.fail }}: {{ t.test }}">Test {{ t.fail }}</button>{% endif %}
-            {% if t.ok is defined %}<b class="ok">{{ t.ok }}</b>{% endif %}
-          </li>
+          <li data-state="done"><span class="dot" aria-hidden="true"></span><div><strong>{{ t.step }}</strong><span>{{ t.detail }}</span></div>{% if t.fail is defined %}<button type="button" class="fail" aria-label="Send {{ t.test }}" hidden>{{ "Confuse it" if t.fail == "unknown" else "Try a " ~ t.fail }}</button>{% endif %}</li>
         {% endfor %}
         </ol>
-        <p class="verdict">Request succeeded</p>
-        <pre class="out">{{ p.trace[-1].ok }} {{ p.trace[-1].reply | readable_json }}</pre>
+        <pre class="trace-out" role="status">{{ p.trace[-1].ok }} {{ p.trace[-1].reply | readable_json }}</pre>
       </div>
-      <div class="notes">
+      <dl class="decisions">
         {% for d in p.decisions %}
-        <h4>{{ d.choice }}</h4>
-        <p>{{ d.reason }}</p>
+        <div><dt>{{ d.choice }}</dt><dd>{{ d.reason }}</dd></div>
         {% endfor %}
-        <h4>What I would change next</h4>
-        <p>{{ p.next }}</p>
-      </div>
+        <div><dt>What I would change next</dt><dd>{{ p.next }}</dd></div>
+      </dl>
+      <p class="meta">{{ p.stack | join(", ") }}. {{ p.tests_passing }} tests passing.</p>
+      <p class="links">{% if p.demo is defined %}<a href="{{ p.demo }}">Try the live demo</a> {% endif %}<a href="{{ p.repo }}">Read the code</a></p>
+      <p class="meta">The requests above are a simulation in your browser, with the replies the real code returns.</p>
     </div>
-    <dl class="facts">
-      <div><dt>Built with</dt><dd>{{ p.stack | join(", ") }}</dd></div>
-      <div><dt>Tests</dt><dd>{{ p.tests_passing }} passing</dd></div>
-      {% if p.demo is defined %}<div><dt>Demo</dt><dd><a href="{{ p.demo }}">{{ p.demo | replace("https://", "") }}</a></dd></div>{% endif %}
-      <div><dt>Code</dt><dd><a href="{{ p.repo }}">{{ p.repo | replace("https://github.com/", "") }}</a></dd></div>
-    </dl>
-  </article>
+  </details>
   {% endfor %}
 </section>
 
-<section id="experiments">
-  <h2>Experiments</h2>
-  <p>{{ experiments.summary }}</p>
-  <table>
-    <thead><tr><th scope="col">Task</th><th scope="col">Simple method</th><th scope="col">Network</th><th scope="col">What I learned</th></tr></thead>
-    <tbody>
-    {% for r in experiments.results %}
-      <tr><td>{{ r.task }}</td><td>{{ r.simple_method }}: {{ "%.2f" | format(r.simple_error) }}</td><td>{{ r.network }}: {{ "%.2f" | format(r.network_error) }}</td><td>{{ r.lesson }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  <dl class="facts">
-    <div><dt>Built with</dt><dd>TensorFlow, scikit-learn, NumPy</dd></div>
-    <div><dt>Tests</dt><dd>{{ experiments.tests_passing }} passing</dd></div>
-    <div><dt>Code</dt><dd><a href="{{ experiments.repo }}">{{ experiments.repo | replace("https://github.com/", "") }}</a></dd></div>
-  </dl>
-</section>
-
-<section id="delivery">
-  <h2>Delivery</h2>
-  <p>Projects I helped run as well as build.</p>
+<section id="delivery" data-facts="operations_dashboard curatelearn now-0 now-1">
+  <h2>Can you run a project?</h2>
+  <div class="pair">
   {% for d in delivery %}
-  <article class="plain">
-    <h3>{{ d.name }}, {{ d.where }}</h3>
-    <dl class="case">
-      <div><dt>Problem</dt><dd>{{ d.problem }}</dd></div>
-      <div><dt>Work</dt><dd>{{ d.work }}</dd></div>
-      <div><dt>Result</dt><dd>{{ d.result }}{% if d.link is defined %} <a href="{{ d.link }}">{{ d.link | replace("https://", "") }}</a>{% endif %}{% if d.note is defined %} {{ d.note }}{% endif %}</dd></div>
-    </dl>
-  </article>
+    <div id="{{ d.id }}"><h3>{{ d.name }}, {{ d.where }}</h3><p>{{ d.problem }}</p><p>{{ d.work }} {{ d.result }}</p>{% if d.link is defined %}<p><a href="{{ d.link }}">{{ d.link | replace("https://", "") }}</a></p>{% endif %}{% if d.note is defined %}<p>{{ d.note }}</p>{% endif %}</div>
   {% endfor %}
+  </div>
 </section>
 
-<section id="roadmap">
-  <h2>Roadmap</h2>
-  <p>What I am building next. Push dates come live from GitHub.</p>
-  <table>
-    <thead><tr><th scope="col">Service</th><th scope="col">Purpose</th><th scope="col">Status</th></tr></thead>
-    <tbody>
-    {% for r in roadmap %}
-      <tr><td><a href="{{ r.repo }}">{{ r.id }}</a></td><td>{{ r.purpose }}</td><td data-repo="{{ r.repo | replace("https://github.com/", "") }}">{{ r.status }}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
-</section>
-
-<section id="background">
-  <h2>Background</h2>
-  <dl class="case">
-    <div><dt>Now</dt><dd>{% for n in profile.now %}<span>{{ n }}</span>{% endfor %}</dd></div>
-    <div><dt>Earlier</dt><dd>{% for j in profile.earlier %}<span class="job"><strong>{{ j.role }}, {{ j.where }}</strong><br>{{ j.period }}<br>{{ j.work }}</span>{% endfor %}</dd></div>
-    <div><dt>Education</dt><dd>{% for e in profile.education %}<span>{{ e }}</span>{% endfor %}</dd></div>
-    {% for area, tools in profile.stack.items() %}
-    <div><dt>{{ "AI" if area == "ai" else area | replace("_", " ") | capitalize }}</dt><dd>{{ tools | join(", ") }}</dd></div>
-    {% endfor %}
+<section id="experiments" data-facts="experiment-0 experiment-1 tool-TensorFlow tool-neural_networks">
+  <h2>Does the AI beat the simple answer?</h2>
+  <p class="big">Not always. In both of my experiments the simple method won.</p>
+  {{ parts.network() }}
+  <dl class="decisions">
+  {% for r in experiments.results %}
+    <div><dt>{{ r.task }}</dt><dd>{{ r.simple_method }}: error {{ "%.2f" | format(r.simple_error) }}. {{ r.network }}: {{ "%.2f" | format(r.network_error) }}. {{ r.lesson }}</dd></div>
+  {% endfor %}
   </dl>
+  <p class="links"><a href="{{ experiments.repo }}">Read the code</a></p>
 </section>
 
-<section id="contact">
-  <h2>Contact</h2>
-  <p>I am open to backend, AI engineering, data science and project management roles.</p>
-  <p class="links"><a href="mailto:{{ contact.email }}">{{ contact.email }}</a> <a href="{{ contact.github }}">GitHub</a> <a href="{{ contact.linkedin }}">LinkedIn</a></p>
+<section id="background" data-facts="now-0 now-1 job-0 job-1 study-0 study-1 study-2 study-3">
+  <h2>Where have you worked and studied?</h2>
+  <ul class="jobs">
+    {% for n in profile.now %}<li><strong>{{ n }}</strong><span>Now</span></li>{% endfor %}
+    {% for j in profile.earlier %}<li><strong>{{ j.role }}, {{ j.where }}</strong><span>{{ j.period }}</span></li>{% endfor %}
+  </ul>
+  <ul class="jobs study">{% for e in profile.education %}<li>{{ e }}</li>{% endfor %}</ul>
+  <details class="plain"><summary>Every tool I use</summary>
+    <dl class="tools">{% for area, tools in profile.stack.items() %}<div><dt>{{ "AI" if area == "ai" else area | replace("_", " ") | capitalize }}</dt><dd>{{ tools | join(", ") }}</dd></div>{% endfor %}</dl>
+  </details>
 </section>
 
-<section id="privacy">
-  <h2>Privacy</h2>
-  <p>This site sets no cookies and has no analytics, ads or tracking. The visitor log on the first page stays in your browser and is never sent.</p>
-  <dl class="case">
-    <div><dt>In your browser</dt><dd>If you find trophies on the first page, your browser remembers which ones. Clearing this site's data removes them.</dd></div>
-    <div><dt>GitHub</dt><dd>GitHub hosts this site and records the IP address of each visitor for security. The roadmap and the git log command also ask GitHub for my latest work, so it receives those requests. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</dd></div>
-    <div><dt>Email</dt><dd>If you write to me, I use your message and address only to reply. Ask me and I will delete them.</dd></div>
-  </dl>
+<section id="roadmap" data-facts="rolematch">
+  <h2>What is next?</h2>
+  {% for r in roadmap if r.status != "planned" %}<p class="big"><a href="{{ r.repo }}">{{ r.id }}</a>, in progress. {{ r.purpose }}.</p>{% endfor %}
+  <p class="meta">Planned: a payments ledger with safe retries, one gateway for several AI models, and a forecaster for project finish dates.</p>
 </section>
-</main>
+
+<section id="contact" data-facts="contact">
+  <h2>How do I reach you?</h2>
+  <p class="big">I am open to backend, AI engineering, data science and project management roles.</p>
+  {{ parts.reach() }}
+  {{ parts.ask("Ask something else", ["What are you best at?", "Do you know Docker?", "Where are you based?"]) }}
+</section>
+
+<section id="privacy" data-facts="contact">
+  <details class="plain"><summary>Privacy</summary>
+    <p>This site sets no cookies and has no analytics, ads or tracking. What you ask, and what you type in the terminal, stays in your browser. So does the visitor log.</p>
+    <p>If you find trophies in the terminal, your browser remembers which ones. Clearing this site's data removes them.</p>
+    <p>GitHub hosts this site and records the IP address of each visitor for security. The git log command also asks GitHub for my latest work. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</p>
+    <p>If you write to me, I use your message and address only to reply. Ask me and I will delete them.</p>
+  </details>
+  <p class="meta"><a href="#main">Back to top</a></p>
+</section>
 </div>
-<div id="bar" aria-hidden="true" hidden><span id="job">idle</span><span id="where">top</span><span id="up">up 00:00</span></div>
-<script src="assets/site.js" defer></script>
+</div>
+</main>
+{{ parts.terminal() }}
 </body>
 </html>

@@ -50,6 +50,31 @@ def test_every_refusal_says_what_was_tested_and_has_a_reply():
                 assert step["test"] and step["reply"]
 
 
-def test_the_command_line_carries_the_same_facts_as_the_api():
-    embedded = re.search(r'<script type="application/json" id="data">(.*?)</script>', FILES["index.html"], re.S)[1]
+@pytest.mark.parametrize("name", ["index.html", "portfolio.html"])
+def test_the_page_carries_the_same_facts_as_the_api(name):
+    embedded = re.search(r'<script type="application/json" id="data">(.*?)</script>', FILES[name], re.S)[1]
     assert json.loads(embedded) == {name: load()[name] for name in SECTIONS}
+
+
+@pytest.mark.parametrize("name", ["index.html", "portfolio.html"])
+def test_ids_are_unique(name):
+    ids = re.findall(r'\sid="([^"]+)"', FILES[name])
+    assert len(ids) == len(set(ids))
+
+
+def test_the_portfolio_reads_without_scripts():
+    for project in load()["projects"]:
+        assert f'id="{project["id"]}"' in FILES["portfolio.html"]
+        assert project["repo"] in FILES["portfolio.html"]
+
+
+def test_repos_with_nothing_in_them_are_not_linked():
+    for service in load()["roadmap"]:
+        linked = f'href="{service["repo"]}"' in FILES["portfolio.html"]
+        assert linked == (service["status"] != "planned")
+
+
+@pytest.mark.parametrize("name", ["index.html", "portfolio.html"])
+def test_nothing_loads_from_another_site(name):
+    # The privacy text promises this: fonts, styles and scripts are all our own.
+    assert not re.findall(r'<(?:link|script|img)[^>]+(?:href|src)="(?:https?:)?//', FILES[name])
