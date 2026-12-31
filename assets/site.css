@@ -1,3 +1,5 @@
+@font-face{font-family:"Funnel Display";src:url(funnel-display.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Funnel Sans";src:url(funnel-sans.woff2) format("woff2");font-weight:300 800;font-display:swap}
 :root{--fg:#eaf2f8;--soft:#93a4b1;--panel:#0c1318;--raised:#121b22;--hot:#ffc061;--ice:#9fd3f5;--bad:#ff9a7a;
   --display:"Funnel Display",system-ui,sans-serif;--body:"Funnel Sans",system-ui,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
   --pad:clamp(1.1rem,3vw,3rem)}

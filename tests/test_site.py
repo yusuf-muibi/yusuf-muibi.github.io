@@ -72,3 +72,9 @@ def test_repos_with_nothing_in_them_are_not_linked():
     for service in load()["roadmap"]:
         linked = f'href="{service["repo"]}"' in FILES["portfolio.html"]
         assert linked == (service["status"] != "planned")
+
+
+@pytest.mark.parametrize("name", ["index.html", "portfolio.html"])
+def test_nothing_loads_from_another_site(name):
+    # The privacy text promises this: fonts, styles and scripts are all our own.
+    assert not re.findall(r'<(?:link|script|img)[^>]+(?:href|src)="(?:https?:)?//', FILES[name])

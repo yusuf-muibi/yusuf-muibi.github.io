@@ -49,4 +49,4 @@ curl https://yusuf-muibi.github.io/api/projects.json
 
 Routes: `profile`, `projects`, `experiments`, `delivery`, `roadmap`, `contact`.
 
-Code is under the MIT license. The Funnel Display and Funnel Sans fonts are under the SIL Open Font License.
+Code is under the MIT license. The Funnel Display and Funnel Sans fonts are under the SIL Open Font License, see `assets/FONT_LICENSE.txt`.
